@@ -139,21 +139,32 @@ export async function getUsers() {
 // User search (DB-backed, bounded)
 // ---------------------------------------------------------------------------
 
-export async function searchUsers(query: string, limit: number = 20) {
+const USER_SEARCH_MIN_LENGTH = 3;
+const USER_SEARCH_LIMIT = 5;
+
+/**
+ * Any authenticated user can run this search, so it must not leak email data:
+ * a query containing '@' matches only an exact address, anything else matches
+ * names only. Email is never matched by substring (that would let callers
+ * rebuild addresses one character at a time) and is never returned.
+ */
+export async function searchUsers(query: string) {
+    const q = query.trim();
+    if (q.length < USER_SEARCH_MIN_LENGTH) {
+        return [];
+    }
+
     return prisma.user.findMany({
-        where: {
-            OR: [
-                { name: { contains: query, mode: 'insensitive' } },
-                { email: { contains: query, mode: 'insensitive' } }
-            ]
-        },
+        where: q.includes('@')
+            ? { email: { equals: q, mode: 'insensitive' } }
+            : { name: { contains: q, mode: 'insensitive' } },
         select: {
             id: true,
             name: true,
-            email: true,
             image: true
         },
-        take: limit
+        orderBy: { name: 'asc' },
+        take: USER_SEARCH_LIMIT
     });
 }
 

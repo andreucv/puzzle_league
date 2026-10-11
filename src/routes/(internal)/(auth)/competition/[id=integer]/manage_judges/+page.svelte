@@ -12,10 +12,11 @@
     import MagnifyIcon from '@iconify-svelte/mdi/magnify';
     import ContentCopyIcon from '@iconify-svelte/mdi/content-copy';
 
+    // Shape returned by /api/users/search (no email by design)
     interface JudgeUser {
         id: string;
         name: string;
-        email: string;
+        image: string | null;
     }
 
     let { data } = $props();
@@ -48,7 +49,8 @@
         if (searchTimeouts[categoryId]) clearTimeout(searchTimeouts[categoryId]);
         const query = searchQueries[categoryId] ?? '';
 
-        if (query.length < 2) {
+        // Server minimum for user search (see searchUsers in db_user.ts)
+        if (query.trim().length < 3) {
             searchResults[categoryId] = [];
             return;
         }
@@ -188,7 +190,7 @@
                     </div>
 
                     <!-- Search results dropdown (absolutely positioned below input) -->
-                    {#if (searchQueries[category.id] ?? '').length >= 2}
+                    {#if (searchQueries[category.id] ?? '').trim().length >= 3}
                         {@const filtered = getFilteredResults(category.id)}
                         {#if filtered.length > 0}
                             <div class="absolute z-50 mt-1 w-full bg-surface-50 dark:bg-surface-800 border border-surface-300 dark:border-surface-600 rounded-lg shadow-lg max-h-48 overflow-y-auto">
@@ -201,11 +203,11 @@
                                     >
                                         <div class="flex items-center gap-2 min-w-0">
                                             <Avatar class="w-7 h-7 shrink-0">
+                                                <Avatar.Image src={user.image ?? undefined} alt={user.name} />
                                                 <Avatar.Fallback>{user.name?.substring(0, 2) ?? 'U'}</Avatar.Fallback>
                                             </Avatar>
                                             <div class="min-w-0">
                                                 <span class="text-sm font-medium block truncate">{user.name}</span>
-                                                <span class="text-xs text-surface-500 block truncate">{user.email}</span>
                                             </div>
                                         </div>
                                         <AccountPlusIcon width="1.2rem" height="1.2rem" class="text-primary-500 shrink-0" />

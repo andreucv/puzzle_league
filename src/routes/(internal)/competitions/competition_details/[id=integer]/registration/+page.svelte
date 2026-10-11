@@ -78,9 +78,12 @@
     // Types
     // ---------------------------------------------------------------------------
 
+    // Shape returned by /api/users/search (no email by design)
+    type SearchUser = Pick<User, 'id' | 'name' | 'image'>;
+
     interface PendingSignup {
         slotId: number;
-        users: User[];
+        users: SearchUser[];
         extParticipantNames: string[];
         existingExternalParticipants: { id: string; name: string }[];
         claimedTag?: string;
@@ -95,7 +98,7 @@
 
     // Search state keyed by slotId
     let searchQueries: Map<number, string> = $state(new Map());
-    let searchResults: Map<number, User[]> = $state(new Map());
+    let searchResults: Map<number, SearchUser[]> = $state(new Map());
     let intentSearchResults: Map<number, { id: string; name: string }[]> = $state(new Map());
 
     // Submission state
@@ -257,7 +260,7 @@
         pendingSignups = next;
     }
 
-    function addTeammate(categoryId: number, slotId: number, user: User) {
+    function addTeammate(categoryId: number, slotId: number, user: SearchUser) {
         if (isUserAlreadyInCategory(user.id, categoryId, slotId)) return;
         updateSlot(categoryId, slotId, s => ({ ...s, users: [...s.users, user] }));
         clearSlotSearchState(slotId);
@@ -302,17 +305,25 @@
             return;
         }
 
+        // Platform users need 3+ chars (server minimum, see searchUsers in db_user.ts);
+        // the caller's own external participants are still searched from 2.
+        const searchPlatformUsers = query.trim().length >= 3;
+
         try {
             const [usersResponse, intentsResponse] = await Promise.all([
-                fetch(`/api/users/search?q=${encodeURIComponent(query)}`),
+                searchPlatformUsers ? fetch(`/api/users/search?q=${encodeURIComponent(query)}`) : null,
                 fetch(`/api/external-participants?q=${encodeURIComponent(query)}`)
             ]);
 
-            if (usersResponse.ok) {
+            if (!usersResponse) {
+                const nextResults = new Map(searchResults);
+                nextResults.delete(slotId);
+                searchResults = nextResults;
+            } else if (usersResponse.ok) {
                 const result = await usersResponse.json();
                 const slot = getSlots(categoryId).find(s => s.slotId === slotId);
                 const currentTeam = slot?.users || [];
-                const filtered = result.users?.filter((user: User) =>
+                const filtered = result.users?.filter((user: SearchUser) =>
                     !currentTeam.find(t => t.id === user.id)
                 ).slice(0, 5) || [];
                 const nextResults = new Map(searchResults);

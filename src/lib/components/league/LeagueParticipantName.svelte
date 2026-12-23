@@ -9,7 +9,7 @@
         participant.name ??
             $t(participant.kind === 'external' ? 'leagues.external_participant' : 'results.anonymous_participant')
     );
-    const nameClass = $derived(participant.name ? '' : 'italic text-surface-500');
+    const nameClass = $derived(participant.name ? '' : 'italic text-surface-800-200');
 </script>
 
 <span class="inline-flex flex-wrap items-center gap-1.5 min-w-0">
@@ -17,7 +17,7 @@
         <img src={participant.image} alt="" class="w-5 h-5 shrink-0 rounded-full object-cover" loading="lazy" />
     {/if}
     {#if href}
-        <a {href} class="break-words hover:text-primary-500 hover:underline {nameClass}">{label}</a>
+        <a {href} class="break-words py-1 underline {nameClass}">{label}</a>
     {:else}
         <span class="break-words {nameClass}">{label}</span>
     {/if}

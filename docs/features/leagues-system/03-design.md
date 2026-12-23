@@ -281,15 +281,14 @@ season, and each recalculation reads one league-season. Synchronous execution is
   ("Leagues" section listing every league where the user has points in any season, each with a
   "Hide me from this league" toggle). Opted-out users are still computed (their position
   influences nobody, positions are assigned before filtering) but are **not rendered** in public
-  standings; they still see their own row and breakdown when logged in. Reversible at any time, also
+  standings; they still see their own row and results when logged in. Reversible at any time, also
   for locked seasons (it only affects display).
 - **`publicResultsVisibility = false`** (existing user setting): the row is rendered with the name
   replaced by "Anonymous participant", no avatar and no profile link, exactly as the results page
-  hides identity but keeps the position. Admins and the user themself see the name. The row does not
-  link to a breakdown and that page is a 404 for others, because its URL holds the user id, which
-  leads to the public profile. These rules are applied on the server (`league-public.ts`).
+  hides identity but keeps the position. Admins and the user themself see the name. The user
+  id is not sent either, because it leads to the public profile. These rules are applied on the server (`league-public.ts`).
 - **Unclaimed external participants** are rendered as "External participant" (translated label),
-  with no name, no avatar and no link, in league standings and breakdown pages. Their position is
+  with no name, no avatar and no link, in league standings. Their position is
   kept. This differs from competition results, which keep showing the external participant's name
   so the person can find and claim it. When claimed, the recalculation (§6) moves their rows to
   the user and the name appears. The end-to-end claim workflow (how a person discovers and claims
@@ -313,35 +312,41 @@ every participant after every competition is noisy and the standings page alread
 All public league pages are inside `(internal)` but **not** under `(auth)`: anonymous users can
 read them (TR-Display 1).
 
-**`/leagues`** — list of leagues. Each card: image, name, "Official" badge, territory, number of
-competitions in the current season, leader's name. Archived leagues are listed at the bottom in a
+**`/leagues`** — list of leagues. A logged-in participant with points first sees **My leagues**: per
+active league, position (the most prominent figure), points, number of competitions attended, distance
+to the next position, and a link to the league page. It shows their most recent season with points, so last
+season stays there in January. Order: each entry counts only in the smallest league that contains it
+(for the order, not for the points shown), because leagues are nested and Spain would otherwise nearly
+always come first. Every other league follows as a card: image, name, number of competitions in the
+current season, leader's name. Archived leagues are listed at the bottom in a
 collapsed "Archived" group. Linked from the main navigation (`DrawerNav.svelte`) next to
 "Explore competitions".
 
 **`/leagues/[id]`** — league page.
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│ [img]  Lliga de Catalunya              ● Official             │
-│        Catalunya · part of Liga de España · provinces: B G L T│
-│        <description>                                          │
-│ Season  [2026 ▾]            Scoring: SingularMents time gap ⓘ │
-├──────────────────────────────────────────────────────────────┤
-│ Standings (2026)                                              │
-│  #  Participant            Pts   Time  Attend.  Comps  Wins  │
-│  1  Anna Puig        ★     684    612     72      12     3    │
-│  2  (You) …                                                   │
-│  …                                                            │
-│  (row click → /leagues/[id]/2026/[participant])               │
-├──────────────────────────────────────────────────────────────┤
-│ Competitions (2026)         Upcoming (3)  |  Past (7)         │
-│  12 Mar  Concurs de Bigues i Riells   3 categories  ✓ counted │
-├──────────────────────────────────────────────────────────────┤
-│ How points work  (expandable, method rules in plain language) │
-│ Past seasons: 2025 — champion: …                              │
-└──────────────────────────────────────────────────────────────┘
+[←] Lliga de Catalunya
+● Official     <description>
+Part of: Liga de España · Leagues inside: B G L T
+
+Season [2026 ▾]
+Your result: position 2 with 64 points
+52 for time + 12 for attendance
+
+   Standings   |  Competitions (10)        ← tabs
+ ────────────────────────────────────
+  #  Participant   Pts  Time  Attend.  Comps  Wins
+  1  Anna Puig     684   612     72     12     3
+  2  (You) …
+  How points work → /how-it-works/leagues#points
+ ────────────────────────────────────
+Past seasons
+  2025   Champion: …                    →
 ```
 
+- Standings and competitions are two tabs of the same season, without cards; the season selector sits
+  above both. The territory is a subtitle only when the league name does not already contain it.
+- The scoring rules are not repeated here: "How points work" links to the guide.
 - Season selector lists every `LeagueSeason` year plus the current year. Locked seasons show a
   "Final" badge. The page opens on the current year, or on the latest past season while the current
   year has no competitions yet.
@@ -351,14 +356,14 @@ collapsed "Archived" group. Linked from the main navigation (`DrawerNav.svelte`)
   public.
 - Empty states: no included competitions yet → "No competitions in {year} yet"; competitions but no
   completed category → "Standings appear after the first results".
-- A logged-in participant with points gets a "YOU" highlight and a "Go to my position" button,
-  reusing the results page pattern.
-
-**`/leagues/[id]/[year]/[participant]`** — point breakdown (TR-Display 4). `[participant]` is a
-user id or an external participant id. One row per `LeagueEntryPoints`: competition, category,
-date, position in the category, finish time or pieces, attendance points, time points, and a
-"dropped" marker for results outside the best 12. Totals at the bottom. Identity rules of §7
-apply (an anonymous participant's page and an opted-out user's page are 404 for others).
+- A logged-in participant with points gets a "YOU" highlight, a "Go to my position" button when they
+  are below position 10, and their position and points above the tabs.
+- **Point breakdown (TR-Display 4), decision 2026-12-23:** there is no separate page. In the
+  Competitions tab, each competition shows the points the logged-in participant got there and, for each
+  category, position, time or pieces, minutes behind the winner, points (time + attendance), and a note
+  on time points outside the best 12. Past competitions without points say "No points". Participants
+  only see their own breakdown.
+- Names in the standings link to the public profile, as in the competition results.
 
 **Competition details page** (`competitions/competition_details/[id]`): under the header, chips
 "Counts in: Lliga de Catalunya · Liga de Barcelona · Liga de España", each linking to the league.
@@ -384,7 +389,8 @@ section rendered from the scoring method registry. Added to the how-it-works lay
 
 | Action | Who |
 |---|---|
-| Read leagues, standings, breakdowns | Everyone (anonymous included), subject to §7 identity rules |
+| Read leagues and standings | Everyone (anonymous included), subject to §7 identity rules |
+| Read a point breakdown | The participant, for their own points |
 | Create / edit / archive / reactivate league, change scoring method, exclude / re-include competition, recalculate | Admin (admin layout + form actions) |
 | Opt a competition out / back in | Competition creator, co-organizer, admin (`getCompetitionAccess`) via `POST /api/competitions/[id]/leagues/[leagueId]` (organizer guard in `api_route_guards.ts`) |
 | Hide self from a league | The user (profile form action) |

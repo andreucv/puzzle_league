@@ -4,17 +4,19 @@ import {
     LeagueStatus,
     Role,
 } from "$prisma/enums";
-import { getTerritory } from "$lib/leagues/territories";
+import { getTerritory, type TerritoryLevel } from "$lib/leagues/territories";
 import {
     getCategoryResults,
     getLeague,
     getLeagueCompetitions,
     getLeagueOptOutKeys,
     getLeagueSeasons,
-    getParticipantBreakdown,
-    getParticipantStanding,
     getSeasonLeaders,
     getSeasonStandings,
+    getStandingTotals,
+    getUserBreakdown,
+    getUserEntryPoints,
+    getUserLeagues,
     listLeagues,
     listLeaguesWithSeasonSummary,
 } from "$lib/database/db_league";
@@ -36,7 +38,7 @@ export interface LeagueViewer {
 
 export interface LeagueParticipantView {
     kind: "user" | "anonymous" | "external";
-    /** Id for the points breakdown link; null when the viewer may not open it. */
+    /** User id for the public profile link; null when there is no profile the viewer may open. */
     id: string | null;
     name: string | null;
     image: string | null;
@@ -47,7 +49,6 @@ export interface LeagueParticipantView {
 
 interface ParticipantRow {
     leagueId: string;
-    externalParticipantId: string | null;
     user: {
         id: string;
         name: string;
@@ -77,7 +78,7 @@ export function describeParticipant(
     if (!row.user) {
         return {
             kind: "external",
-            id: row.externalParticipantId,
+            id: null,
             name: null,
             image: null,
             isViewer: false,
@@ -119,10 +120,108 @@ function describeAll(
         .filter((view) => view !== null);
 }
 
-/** `/leagues`: every league with its competition count and leader(s) of the current season. */
+const LEVEL_SIZE: Record<TerritoryLevel, number> = {
+    province: 0,
+    community: 1,
+    state: 2,
+};
+
+export interface EntryPointsRow {
+    leagueId: string;
+    entryId: string;
+    attendancePoints: number;
+    timePoints: number;
+    counted: boolean;
+}
+
+/**
+ * Order leagues by where the user really competes. Leagues are nested, so an entry in Barcelona
+ * also gives points in Catalonia and Spain and the largest league would nearly always have the
+ * highest total. For the order only, each entry counts just in the smallest league it belongs to;
+ * leagues left with the same points go from the smallest territory to the largest.
+ */
+export function sortByOwnActivity<
+    T extends { id: string; territoryCode: string },
+>(leagues: T[], entryPoints: EntryPointsRow[]): T[] {
+    const size = (league: T) =>
+        LEVEL_SIZE[getTerritory(league.territoryCode)?.level ?? "state"];
+    const smallestFirst = [...leagues].sort((a, b) => size(a) - size(b));
+
+    const points = new Map<string, number>();
+    const seenEntries = new Set<string>();
+    for (const league of smallestFirst) {
+        let sum = 0;
+        for (const row of entryPoints) {
+            if (row.leagueId !== league.id || seenEntries.has(row.entryId))
+                continue;
+            seenEntries.add(row.entryId);
+            sum += row.attendancePoints + (row.counted ? row.timePoints : 0);
+        }
+        points.set(league.id, sum);
+    }
+    return smallestFirst.sort((a, b) => points.get(b.id)! - points.get(a.id)!);
+}
+
+/**
+ * The active leagues where the viewer has points, for the top of `/leagues`. Shows the viewer's
+ * most recent season, so in January last season stays there until the new one has points.
+ */
+async function getMyLeagues(viewer: LeagueViewer) {
+    const active = (await getUserLeagues(viewer.id)).filter(
+        ({ league }) => league.status === LeagueStatus.ACTIVE,
+    );
+    if (active.length === 0) return null;
+
+    const season = Math.max(
+        ...active.flatMap(({ seasons }) => seasons.map((s) => s.season)),
+    );
+    const leagues = active.flatMap(({ league, hidden, seasons }) => {
+        const standing = seasons.find((s) => s.season === season);
+        return standing ? [{ ...league, hidden, standing }] : [];
+    });
+    const leagueIds = leagues.map((league) => league.id);
+    const [totals, entryPoints, optOutKeys] = await Promise.all([
+        getStandingTotals(leagueIds, season),
+        getUserEntryPoints(viewer.id, leagueIds, season),
+        getLeagueOptOutKeys(leagueIds),
+    ]);
+
+    return {
+        season,
+        final: isSeasonLocked(season),
+        leagues: sortByOwnActivity(leagues, entryPoints).map((league) => {
+            const { position, totalPoints, competitionsCount } =
+                league.standing;
+            const rows = totals.filter((row) => row.leagueId === league.id);
+            const ahead = rows.filter((row) => row.position < position).at(-1);
+            // Someone hidden from the league must not have their points given away by the gap.
+            const aheadIsHidden =
+                !!ahead?.userId &&
+                optOutKeys.has(`${league.id}:${ahead.userId}`);
+            return {
+                id: league.id,
+                name: league.name,
+                hidden: league.hidden,
+                position,
+                totalPoints,
+                competitionsCount,
+                participantsCount: rows.length,
+                pointsToNext:
+                    ahead && !aheadIsHidden
+                        ? ahead.totalPoints - totalPoints
+                        : null,
+            };
+        }),
+    };
+}
+
+/** `/leagues`: the viewer's own leagues, then every league with its competition count and leader(s) of the current season. */
 export async function getLeaguesOverview(viewer: LeagueViewer | null) {
     const season = currentSeason();
-    const leagues = await listLeaguesWithSeasonSummary(season);
+    const [leagues, mine] = await Promise.all([
+        listLeaguesWithSeasonSummary(season),
+        viewer ? getMyLeagues(viewer) : null,
+    ]);
     const leagueIds = leagues.map((league) => league.id);
     const [leaders, optOutKeys] = await Promise.all([
         getSeasonLeaders(leagueIds, season),
@@ -131,14 +230,12 @@ export async function getLeaguesOverview(viewer: LeagueViewer | null) {
 
     return {
         season,
+        mine,
         leagues: leagues.map((league) => ({
             id: league.id,
             name: league.name,
             image: league.image_cld_id,
             archived: league.status === LeagueStatus.ARCHIVED,
-            territoryName:
-                getTerritory(league.territoryCode)?.name ??
-                league.territoryCode,
             competitionsCount: league._count.leagueCompetitions,
             leaders: describeAll(
                 leaders.filter((row) => row.leagueId === league.id),
@@ -222,9 +319,10 @@ export async function getLeaguePage(
             ? requestedSeason
             : defaultSeason;
 
-    const [competitions, standings] = await Promise.all([
+    const [competitions, standings, viewerResults] = await Promise.all([
         season === current ? currentCompetitions : loadCompetitions(season),
         getSeasonStandings(leagueId, season),
+        viewer ? getViewerResults(leagueId, season, viewer.id) : [],
     ]);
 
     const competitionViews = competitions.map(({ competition }) => ({
@@ -233,6 +331,9 @@ export async function getLeaguePage(
         location: competition.location,
         startDate: competition.startDate,
         categoriesCount: competition._count.categories,
+        viewerResults: viewerResults.filter(
+            (result) => result.competitionId === competition.id,
+        ),
         past:
             competition.status === CompetitionStatus.FINISHED ||
             competition.endDate < now,
@@ -253,9 +354,6 @@ export async function getLeaguePage(
         season,
         seasons,
         locked: isSeasonLocked(season, now),
-        scoringMethod:
-            seasonRows.find((row) => row.year === season)?.scoringMethod ??
-            league.scoringMethod,
         standings: standings.flatMap((row) => {
             const participant = describeParticipant(row, viewer, optOutKeys);
             if (!participant) return [];
@@ -306,71 +404,47 @@ export function positionInCategory(
     return all.filter(isAhead).length + 1;
 }
 
-/**
- * `/leagues/[id]/[year]/[participant]`: where one participant's points come from. Null (404) when
- * there is no such standing, or when the viewer may not know whose it is.
- */
-export async function getLeagueParticipantPage(
+/** Minutes after the winner, rounded up as the scoring does. 0 for a winner, null if unfinished. */
+export function minutesBehindWinner(
+    result: CategoryResult,
+    all: CategoryResult[],
+): number | null {
+    if (!result.finishTime) return null;
+    const winner = Math.min(
+        ...all.flatMap((other) => other.finishTime?.getTime() ?? []),
+    );
+    return Math.ceil((result.finishTime.getTime() - winner) / 60_000);
+}
+
+/** Where the viewer's own points of a season come from: one result per category. */
+async function getViewerResults(
     leagueId: string,
     season: number,
-    participantId: string,
-    viewer: LeagueViewer | null,
+    userId: string,
 ) {
-    const [league, standing] = await Promise.all([
-        getLeague(leagueId),
-        getParticipantStanding(leagueId, season, participantId),
-    ]);
-    if (!league || !standing) return null;
-
-    const participant = describeParticipant(
-        standing,
-        viewer,
-        await getLeagueOptOutKeys([leagueId]),
-    );
-    if (!participant || participant.kind === "anonymous") return null;
-
-    const rows = await getParticipantBreakdown(
-        leagueId,
-        season,
-        standing.userId
-            ? { userId: standing.userId }
-            : { externalParticipantId: participantId },
-    );
+    const rows = await getUserBreakdown(leagueId, season, userId);
     const categoryResults = await getCategoryResults([
         ...new Set(rows.map((row) => row.entry.category.id)),
     ]);
 
-    return {
-        league: { id: league.id, name: league.name },
-        season,
-        participant,
-        totals: {
-            position: standing.position,
-            totalPoints: standing.totalPoints,
-            timePoints: standing.timePoints,
-            attendancePoints: standing.attendancePoints,
-        },
-        results: rows.map(
-            ({ id, entry, attendancePoints, timePoints, counted }) => ({
-                id,
-                competition: entry.category.competition,
-                category: {
-                    type: entry.category.type,
-                    subname: entry.category.subname,
-                },
-                startTime: entry.category.realStartTime,
-                finishTime: entry.finishTime,
-                nPiecesCompleted: entry.nPiecesCompleted,
-                position: positionInCategory(
-                    entry,
-                    categoryResults.filter(
-                        (result) => result.categoryId === entry.category.id,
-                    ),
-                ),
-                attendancePoints,
-                timePoints,
-                counted,
-            }),
-        ),
-    };
+    return rows.map(({ id, entry, attendancePoints, timePoints, counted }) => {
+        const { category, finishTime, nPiecesCompleted } = entry;
+        const rivals = categoryResults.filter(
+            (result) => result.categoryId === category.id,
+        );
+        return {
+            id,
+            competitionId: category.competitionId,
+            category: { type: category.type, subname: category.subname },
+            startTime: category.realStartTime,
+            finishTime,
+            nPiecesCompleted,
+            position: positionInCategory(entry, rivals),
+            minutesBehindWinner: minutesBehindWinner(entry, rivals),
+            attendancePoints,
+            /** Time points that add to the total: 0 when outside the best results of the season. */
+            timePoints: counted ? timePoints : 0,
+            droppedTimePoints: counted ? 0 : timePoints,
+        };
+    });
 }

@@ -31,7 +31,7 @@
 <div class="container">
     <div class="space-y-6">
         <UserCard {user} {account}/>
-        <LeaguesCard leagues={data.leagues} userId={user.id} />
+        <LeaguesCard leagues={data.leagues} />
         <div class="flex justify-start">
             <button
                 id="sign-out"

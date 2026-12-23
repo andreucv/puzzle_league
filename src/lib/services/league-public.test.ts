@@ -9,8 +9,10 @@ vi.mock("$lib/database/create_prisma_client", () => ({
 import {
     describeParticipant,
     getLeaguePage,
-    getLeagueParticipantPage,
+    getLeaguesOverview,
+    minutesBehindWinner,
     positionInCategory,
+    sortByOwnActivity,
 } from "./league-public";
 
 const YEAR = new Date().getFullYear();
@@ -52,7 +54,7 @@ describe("describeParticipant", () => {
     it("never names an unclaimed external participant", () => {
         expect(describeParticipant(row(null), admin, none)).toMatchObject({
             kind: "external",
-            id: "x1",
+            id: null,
             name: null,
         });
     });
@@ -109,6 +111,133 @@ describe("positionInCategory", () => {
     });
 });
 
+describe("minutesBehindWinner", () => {
+    it("rounds up like the scoring, is 0 for a winner and null when unfinished", () => {
+        const at = (ms: number) => ({
+            finishTime: new Date(ms),
+            nPiecesCompleted: null,
+        });
+        const unfinished = { finishTime: null, nPiecesCompleted: 300 };
+        const all = [at(60_000), at(121_000), unfinished];
+        expect(all.map((r) => minutesBehindWinner(r, all))).toEqual([
+            0,
+            2,
+            null,
+        ]);
+    });
+});
+
+const points = (leagueId: string, entryId: string, timePoints: number) => ({
+    leagueId,
+    entryId,
+    timePoints,
+    attendancePoints: 6,
+    counted: true,
+});
+
+describe("sortByOwnActivity", () => {
+    const spain = { id: "ES", territoryCode: "ES" };
+    const catalonia = { id: "CT", territoryCode: "ES-CT" };
+    const madrid = { id: "MD", territoryCode: "ES-MD" };
+
+    it("puts the league where the user competes most before the one containing it", () => {
+        const rows = [
+            points("CT", "a", 50),
+            points("ES", "a", 50),
+            points("CT", "b", 50),
+            points("ES", "b", 50),
+            points("MD", "c", 50),
+            points("ES", "c", 50),
+        ];
+        expect(
+            sortByOwnActivity([spain, madrid, catalonia], rows).map(
+                (l) => l.id,
+            ),
+        ).toEqual(["CT", "MD", "ES"]);
+    });
+
+    it("puts the larger league first when most points come from outside the smaller one", () => {
+        const rows = [
+            points("CT", "a", 10),
+            points("ES", "a", 10),
+            points("ES", "b", 50),
+        ];
+        expect(
+            sortByOwnActivity([catalonia, spain], rows).map((l) => l.id),
+        ).toEqual(["ES", "CT"]);
+    });
+});
+
+describe("getLeaguesOverview", () => {
+    const viewer = { id: "me", isAdmin: false };
+    const standing = (season: number) => ({
+        season,
+        position: 2,
+        totalPoints: 90,
+        competitionsCount: 3,
+        league,
+    });
+    const totals = [
+        { leagueId: "L1", userId: "u1", position: 1, totalPoints: 100 },
+        { leagueId: "L1", userId: "me", position: 2, totalPoints: 90 },
+    ];
+
+    function mockOverview(standings: unknown[], hidden: string[] = []) {
+        mockFn(prismaMock.league.findMany).mockResolvedValue([
+            { ...league, _count: { leagueCompetitions: 4 } },
+        ]);
+        mockFn(prismaMock.leagueEntryPoints.findMany).mockResolvedValue([]);
+        mockFn(prismaMock.leagueParticipantOptOut.findMany).mockResolvedValue(
+            hidden.map((userId) => ({ leagueId: "L1", userId })),
+        );
+        mockFn(prismaMock.leagueStanding.findMany).mockImplementation(((args: {
+            where: { userId?: string; position?: number };
+        }) =>
+            Promise.resolve(
+                args.where.userId
+                    ? standings
+                    : args.where.position
+                      ? []
+                      : totals,
+            )) as never);
+    }
+
+    it("has no own leagues for an anonymous visitor or someone without points", async () => {
+        mockOverview([]);
+        expect((await getLeaguesOverview(null)).mine).toBeNull();
+        expect((await getLeaguesOverview(viewer)).mine).toBeNull();
+    });
+
+    it("shows the viewer's position, points and gap", async () => {
+        mockOverview([standing(YEAR), standing(YEAR - 1)]);
+        const { mine } = await getLeaguesOverview(viewer);
+        expect(mine).toMatchObject({ season: YEAR, final: false });
+        expect(mine?.leagues).toMatchObject([
+            {
+                id: "L1",
+                position: 2,
+                totalPoints: 90,
+                participantsCount: 2,
+                pointsToNext: 10,
+            },
+        ]);
+    });
+
+    it("keeps last season until the new one has points", async () => {
+        mockOverview([standing(YEAR - 1)]);
+        expect((await getLeaguesOverview(viewer)).mine).toMatchObject({
+            season: YEAR - 1,
+            final: true,
+        });
+    });
+
+    it("does not reveal the points of someone hidden from the league", async () => {
+        mockOverview([standing(YEAR)], ["u1"]);
+        const { mine } = await getLeaguesOverview(viewer);
+        expect(mine?.leagues[0].pointsToNext).toBeNull();
+    });
+});
+
 describe("getLeaguePage", () => {
     function mockLeague(seasonYears: number[], standings: unknown[]) {
         mockFn(prismaMock.league.findUnique).mockResolvedValue(league);
@@ -161,31 +290,89 @@ describe("getLeaguePage", () => {
             { id: "L-B", name: "Lliga de Barcelona" },
         ]);
     });
-});
 
-describe("getLeagueParticipantPage", () => {
-    it("is not found for a hidden or anonymous participant, but opens for themself", async () => {
-        mockFn(prismaMock.league.findUnique).mockResolvedValue(league);
-        mockFn(prismaMock.leagueEntryPoints.findMany).mockResolvedValue([]);
-        const optOuts = mockFn(prismaMock.leagueParticipantOptOut.findMany);
-        const standing = mockFn(prismaMock.leagueStanding.findFirst);
+    it("adds the viewer's own results to each competition, and nothing for a visitor", async () => {
+        const competition = (id: number) => ({
+            competition: {
+                id,
+                name: `Competition ${id}`,
+                location: "",
+                startDate: new Date(),
+                endDate: new Date(),
+                status: "FINISHED",
+                _count: { categories: 1 },
+            },
+        });
+        const entryPoints = (
+            id: string,
+            categoryId: number,
+            counted: boolean,
+        ) => ({
+            id,
+            attendancePoints: 6,
+            timePoints: 58,
+            counted,
+            entry: {
+                finishTime: new Date(120_000),
+                nPiecesCompleted: null,
+                category: {
+                    id: categoryId,
+                    type: "INDIVIDUAL",
+                    subname: null,
+                    realStartTime: new Date(0),
+                    competitionId: 1,
+                },
+            },
+        });
+        mockLeague([], [row("me")]);
+        mockFn(prismaMock.leagueCompetition.findMany).mockResolvedValue([
+            competition(1),
+            competition(2),
+        ]);
+        const breakdown = mockFn(prismaMock.leagueEntryPoints.findMany);
+        breakdown.mockResolvedValue([
+            entryPoints("a", 10, true),
+            entryPoints("b", 11, false),
+        ]);
+        mockFn(prismaMock.entry.findMany).mockResolvedValue([
+            { categoryId: 10, finishTime: new Date(0), nPiecesCompleted: null },
+            {
+                categoryId: 10,
+                finishTime: new Date(120_000),
+                nPiecesCompleted: null,
+            },
+            {
+                categoryId: 11,
+                finishTime: new Date(120_000),
+                nPiecesCompleted: null,
+            },
+        ]);
 
-        standing.mockResolvedValue(row("u1", { visible: false }));
-        optOuts.mockResolvedValue([]);
-        expect(
-            await getLeagueParticipantPage("L1", YEAR, "u1", null),
-        ).toBeNull();
+        const mine = await getLeaguePage("L1", YEAR, {
+            id: "me",
+            isAdmin: false,
+        });
+        expect(mine?.past.map((c) => c.viewerResults)).toMatchObject([
+            [
+                {
+                    position: 2,
+                    minutesBehindWinner: 2,
+                    timePoints: 58,
+                    droppedTimePoints: 0,
+                },
+                {
+                    position: 1,
+                    minutesBehindWinner: 0,
+                    timePoints: 0,
+                    droppedTimePoints: 58,
+                },
+            ],
+            [],
+        ]);
 
-        standing.mockResolvedValue(row("u1"));
-        optOuts.mockResolvedValue([{ leagueId: "L1", userId: "u1" }]);
-        expect(
-            await getLeagueParticipantPage("L1", YEAR, "u1", null),
-        ).toBeNull();
-        expect(
-            await getLeagueParticipantPage("L1", YEAR, "u1", {
-                id: "u1",
-                isAdmin: false,
-            }),
-        ).not.toBeNull();
+        breakdown.mockClear();
+        const visitor = await getLeaguePage("L1", YEAR, null);
+        expect(visitor?.past.map((c) => c.viewerResults)).toEqual([[], []]);
+        expect(breakdown).not.toHaveBeenCalled();
     });
 });

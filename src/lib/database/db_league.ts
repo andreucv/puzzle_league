@@ -269,48 +269,20 @@ export async function getSeasonStandings(leagueId: string, season: number) {
 	});
 }
 
-export async function getParticipantBreakdown(
-	leagueId: string,
-	season: number,
-	participant: { userId?: string; externalParticipantId?: string }
-) {
+/** The entries that gave one user points in a season, with the result of each. */
+export async function getUserBreakdown(leagueId: string, season: number, userId: string) {
 	return prisma.leagueEntryPoints.findMany({
-		where: {
-			leagueId,
-			season,
-			...(participant.userId ? { userId: participant.userId } : { externalParticipantId: participant.externalParticipantId })
-		},
+		where: { leagueId, season, userId },
 		include: {
 			entry: {
 				select: {
-					id: true,
 					finishTime: true,
 					nPiecesCompleted: true,
-					category: {
-						select: {
-							id: true,
-							subname: true,
-							type: true,
-							startTime: true,
-							realStartTime: true,
-							competition: { select: { id: true, name: true, startDate: true } }
-						}
-					}
+					category: { select: { id: true, subname: true, type: true, realStartTime: true, competitionId: true } }
 				}
 			}
 		},
 		orderBy: { entry: { category: { startTime: 'asc' } } }
-	});
-}
-
-/** One participant's totals for a season, with the same user fields as {@link getSeasonStandings}. */
-export async function getParticipantStanding(leagueId: string, season: number, participantId: string) {
-	return prisma.leagueStanding.findFirst({
-		where: { leagueId, season, OR: [{ userId: participantId }, { externalParticipantId: participantId }] },
-		include: {
-			user: { select: { id: true, name: true, image: true, publicResultsVisibility: true } },
-			externalParticipant: { select: { id: true } }
-		}
 	});
 }
 
@@ -323,6 +295,23 @@ export async function getSeasonLeaders(leagueIds: string[], season?: number) {
 			user: { select: { id: true, name: true, image: true, publicResultsVisibility: true } },
 			externalParticipant: { select: { id: true } }
 		}
+	});
+}
+
+/** Position and points of every participant of the given leagues in one season, best first. */
+export async function getStandingTotals(leagueIds: string[], season: number) {
+	return prisma.leagueStanding.findMany({
+		where: { leagueId: { in: leagueIds }, season },
+		select: { leagueId: true, userId: true, position: true, totalPoints: true },
+		orderBy: { position: 'asc' }
+	});
+}
+
+/** The points one user got from each entry, in every one of the given leagues where it counts. */
+export async function getUserEntryPoints(userId: string, leagueIds: string[], season: number) {
+	return prisma.leagueEntryPoints.findMany({
+		where: { userId, leagueId: { in: leagueIds }, season },
+		select: { leagueId: true, entryId: true, attendancePoints: true, timePoints: true, counted: true }
 	});
 }
 
@@ -379,16 +368,16 @@ export async function getLeagueOptOutKeys(leagueIds: string[]) {
 export async function getUserLeagues(userId: string) {
 	const standings = await prisma.leagueStanding.findMany({
 		where: { userId },
-		select: { season: true, position: true, totalPoints: true, league: { select: { id: true, name: true, territoryCode: true, status: true } } },
+		select: { season: true, position: true, totalPoints: true, competitionsCount: true, league: { select: { id: true, name: true, territoryCode: true, status: true } } },
 		orderBy: [{ league: { name: 'asc' } }, { season: 'desc' }]
 	});
 	const optOuts = await getUserLeagueOptOuts(userId);
 	const hidden = new Set(optOuts.map((o) => o.leagueId));
 
-	const byLeague = new Map<string, { league: (typeof standings)[number]['league']; hidden: boolean; seasons: { season: number; position: number; totalPoints: number }[] }>();
+	const byLeague = new Map<string, { league: (typeof standings)[number]['league']; hidden: boolean; seasons: { season: number; position: number; totalPoints: number; competitionsCount: number }[] }>();
 	for (const s of standings) {
 		const existing = byLeague.get(s.league.id) ?? { league: s.league, hidden: hidden.has(s.league.id), seasons: [] };
-		existing.seasons.push({ season: s.season, position: s.position, totalPoints: s.totalPoints });
+		existing.seasons.push({ season: s.season, position: s.position, totalPoints: s.totalPoints, competitionsCount: s.competitionsCount });
 		byLeague.set(s.league.id, existing);
 	}
 	return [...byLeague.values()];

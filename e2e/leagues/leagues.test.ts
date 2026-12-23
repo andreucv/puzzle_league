@@ -58,30 +58,33 @@ test("admin starts a league, backfills last year, and the public standings follo
         );
     });
 
-    await test.step("someone who hides their results is anonymous and has no breakdown page", async () => {
+    await test.step("someone who hides their results is anonymous", async () => {
         await gotoHydrated(page, `/leagues/${leagueId}?season=${year}`);
         await expect(rows.nth(1)).toContainText("Anonymous");
         const html = await page.content();
         expect(html).not.toContain(anonymous.name);
         expect(html).not.toContain(anonymous.id);
-        const response = await gotoHydrated(
-            page,
-            `/leagues/${leagueId}/${year}/${anonymous.id}`,
-        );
-        expect(response?.status()).toBe(404);
     });
 
-    await test.step("the breakdown explains the points", async () => {
-        await gotoHydrated(page, `/leagues/${leagueId}/${year}/${third.id}`);
+    const participant = await actor(third);
+
+    await test.step("a participant sees their points in each competition, a visitor does not", async () => {
+        await expect(page.getByTestId("league-result")).toHaveCount(0);
+
+        await gotoHydrated(participant, `/leagues/${leagueId}?season=${year}`);
+        await participant.getByTestId("league-tab-competitions").click();
         // 6 attendance points + 60 - 10 minutes behind the winner
-        await expect(page.getByTestId("league-breakdown-row")).toContainText(
+        await expect(
+            participant.getByTestId("league-competition-points"),
+        ).toContainText("56");
+        await expect(participant.getByTestId("league-result")).toBeVisible();
+        await expect(participant.getByTestId("league-result")).toContainText(
             "50",
         );
-        await expect(page.getByTestId("league-breakdown")).toContainText("56");
     });
 
     await test.step("a participant hides from the league in their profile and comes back", async () => {
-        const profile = await actor(third);
+        const profile = participant;
         await gotoHydrated(profile, "/profile");
         await profile.getByTestId("profile-league-toggle").click();
         await expect(profile.getByTestId("profile-league-row")).toHaveAttribute(

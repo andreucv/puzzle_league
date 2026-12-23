@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.3.0](https://github.com/andreucv/puzzle_league/compare/v1.1.0...v1.3.0) (2026-12-23)
+
+
+### ✨ Features
+
+* enable individual registrationStatus in categories ([405d574](https://github.com/andreucv/puzzle_league/commit/405d574d5053dee2316d9ce9b4a2515216143d5b))
+* notify all participants in competition or categories ([f603b85](https://github.com/andreucv/puzzle_league/commit/f603b853dfea47e1d3fce0e0d4b9cd20bb96e026))
+* registration status granular per category and follow list button with notification ([45deeb0](https://github.com/andreucv/puzzle_league/commit/45deeb09b3cc1741e138cb934e7b3baa82f21890))
+* table assignation notifications fixed to one hour before the category start_time ([829fe41](https://github.com/andreucv/puzzle_league/commit/829fe419736938a6f112302fd1f2db53dabca54f))
+
+
+### 🐛 Bug Fixes
+
+* database url fallback revisit ([f369a64](https://github.com/andreucv/puzzle_league/commit/f369a642738586725157c166ff576c083454bc5d))
+* dont use category description field anymore ([982d401](https://github.com/andreucv/puzzle_league/commit/982d401f461d037a1a5ad5cd6efff6de0bd704a2))
+* fix combobox system popup appearing for country and phone prefix ([7873b44](https://github.com/andreucv/puzzle_league/commit/7873b4479f07b807da18c6f5c32651def00a7a8d))
+* home page registration status shown explicitly ([3368792](https://github.com/andreucv/puzzle_league/commit/33687920ca4501867d84dea7ba1812efac9472cd))
+* on category change make waitlisted entries promote to pending if they fit ([6bceb91](https://github.com/andreucv/puzzle_league/commit/6bceb91faa3df501fcf57c14202134246292e87a))
+* rank is shown against all entries in a category ([bf0e59e](https://github.com/andreucv/puzzle_league/commit/bf0e59e6a113ac33c2bd5c920cee6d59317bfc3d))
+* show category subname in the category card title for registration ([0e243bb](https://github.com/andreucv/puzzle_league/commit/0e243bb6ad2778885f19a501036c8e263649e4f9))
+* users in autocomplete are more difficult to search and emails not leaking ([192f540](https://github.com/andreucv/puzzle_league/commit/192f540363549a9e2d7c539b6ef81463bb2fe06a))
+* when user is organizer and removing self entry the system does not notify by mail ([36a01eb](https://github.com/andreucv/puzzle_league/commit/36a01eb3a73be8bdc32231f0b6a58209cc916113))
+
 ## [1.2.0](https://github.com/andreucv/puzzle_league/compare/v1.1.0...v1.2.0) (2026-10-03)
 
 

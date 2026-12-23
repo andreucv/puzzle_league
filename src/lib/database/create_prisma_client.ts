@@ -18,12 +18,17 @@ export const accelerateEnabled =
 /**
  * Creates a PrismaClient instance.
  *
- * @param databaseUrl - Connection string. Falls back to `process.env.DATABASE_URL`
- *                      when omitted (the default for the running SvelteKit app).
+ * @param databaseUrl - Explicit connection string. When omitted, uses
+ *                      `DATABASE_ACCELERATE_URL` if set, otherwise falls back to
+ *                      `DATABASE_URL` (the default provided by Vercel).
  */
 export function createPrismaClient(databaseUrl?: string): PrismaClient {
-    const url = databaseUrl ?? process.env.DATABASE_ACCELERATE_URL!;
-    console.log(`Connecting to database with URL: ${url.startsWith('prisma+postgres://') ? 'prisma+postgres://***' : url}`);
+    const url = databaseUrl || process.env.DATABASE_ACCELERATE_URL || process.env.DATABASE_URL_POOLED;
+    if (!url) {
+        throw new Error('No database URL found: set DATABASE_URL or DATABASE_ACCELERATE_URL');
+    }
+    // Never log the URL itself: it contains credentials.
+    console.log(`Connecting to database via ${url.startsWith('prisma+postgres://') ? 'Accelerate' : 'direct connection'}`);
     if (url.startsWith('prisma+postgres://')) {
         return new PrismaClient({
             accelerateUrl: url,
@@ -37,5 +42,5 @@ export function createPrismaClient(databaseUrl?: string): PrismaClient {
     });
 }
 
-/** Singleton instance for the running app — uses DATABASE_URL from env. */
+/** Singleton instance for the running app — uses DATABASE_ACCELERATE_URL, or DATABASE_URL as fallback. */
 export const prisma = createPrismaClient();

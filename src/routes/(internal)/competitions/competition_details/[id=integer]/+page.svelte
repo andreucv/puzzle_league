@@ -24,6 +24,7 @@
     import ArrowLeftIcon from '@iconify-svelte/mdi/arrow-left';
     import CloseIcon from '@iconify-svelte/mdi/close';
     import CompetitionStatusChip from '$lib/components/common/status/CompetitionStatusChip.svelte';
+    import CountsInChips from '$lib/components/league/CountsInChips.svelte';
 
     let { data } = $props();
 
@@ -154,6 +155,9 @@
                         </div>
                         <CompetitionStatusChip competitionStatus={competition.status} />
                     </div>
+                    {#await Promise.all([data.props.leagues, data.props.access]) then [leagues, access]}
+                        <CountsInChips {leagues} canManage={access.canManageCompetition} />
+                    {/await}
                 </div>
                 <div class="space-x-3 flex items-center justify-between w-full">
                     <!-- Creator Info -->

@@ -23,6 +23,8 @@
     import PuzzleLinkSection from "../components/PuzzleLinkSection.svelte";
     import CategoryTagSelector from "$lib/components/competition_edit/CategoryTagSelector.svelte";
     import TitleBackButton from '$lib/components/common/buttons/TitleBackButton.svelte';
+    import OfficialLeaguesCard from '$lib/components/league/OfficialLeaguesCard.svelte';
+    import { hasValidSpanishPostalCode } from '$lib/leagues/territories';
 
     let { data } = $props();
 
@@ -653,6 +655,11 @@
                 {$t('competition_details.back_to_competitions_button')}
             </a>
         </div>
+        {#if data.officialLeagues && data.officialLeagues.length > 0}
+            <div class="max-w-lg mx-auto">
+                <OfficialLeaguesCard competitionId={data.notEditable.competitionId} leagues={data.officialLeagues} />
+            </div>
+        {/if}
     </div>
 {:else}
 
@@ -802,6 +809,9 @@
                         <span class="invalid text-error-500 text-sm">{formErrors.postalCode}</span>
                     {:else if $errors.postalCode}
                         <span class="invalid text-error-500 text-sm">{$errors.postalCode}</span>
+                    {/if}
+                    {#if $form.country === 'ES' && !hasValidSpanishPostalCode($form.country, $form.postalCode)}
+                        <span class="text-warning-600 text-sm" data-testid="postal-code-league-notice">{$t('leagues.postal_code_notice')}</span>
                     {/if}
                 </div>
 
@@ -1642,6 +1652,10 @@
             </button>
         </div>
     </form>
+
+    <div class="mt-6">
+        <OfficialLeaguesCard competitionId={isEdit ? ($form.id as number) : null} leagues={data.officialLeagues ?? []} />
+    </div>
 
     <!-- Loading Overlay -->
     <LoadingOverlay show={isSubmitting} message={loadingMessage} />

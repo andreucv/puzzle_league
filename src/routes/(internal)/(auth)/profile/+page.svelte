@@ -3,6 +3,7 @@
     import { authClient } from "$lib/auth_client";
     import { goto } from "$app/navigation";
     import UserCard from "./components/UserCard.svelte";
+    import LeaguesCard from "./components/LeaguesCard.svelte";
     import { getPosthog } from '$lib/analytics/posthog';
 
     import {t} from '$lib/translations';
@@ -30,6 +31,7 @@
 <div class="container">
     <div class="space-y-6">
         <UserCard {user} {account}/>
+        <LeaguesCard leagues={data.leagues} userId={user.id} />
         <div class="flex justify-start">
             <button
                 id="sign-out"

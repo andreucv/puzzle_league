@@ -14,6 +14,11 @@ vi.mock('$lib/notifications/dispatcher', () => ({
 	dispatchNotifications: vi.fn().mockResolvedValue({ persisted: 0, emailed: 0, emailFailures: 0 }),
 }));
 
+vi.mock('./league-standings', () => ({
+	recalculateLeaguesForCompetition: vi.fn().mockResolvedValue(undefined),
+}));
+
+import { recalculateLeaguesForCompetition } from './league-standings';
 import { startCategory, stopCategory, cancelCategory, restartCategory, resumeCategory, setAutoStop, InvalidStatusTransitionError } from './category-lifecycle';
 
 const mockCategoryFindUnique = mockFn(prismaMock.category.findUnique);
@@ -149,6 +154,8 @@ describe('category-lifecycle auto-stop integration', () => {
 
 			expect(scheduler.cancelAutoStop).toHaveBeenCalledWith(1);
 			expect(scheduler.scheduleAutoStop).toHaveBeenCalledWith(1, 42, expect.any(Date));
+			// The category is no longer COMPLETE, so its league points must be dropped.
+			expect(recalculateLeaguesForCompetition).toHaveBeenCalledWith(42);
 		});
 
 		it('cancels auto-stop but does not re-schedule when category was not armed', async () => {

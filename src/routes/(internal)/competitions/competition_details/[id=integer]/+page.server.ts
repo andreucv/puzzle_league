@@ -4,6 +4,7 @@ import { getCategoryEntriesFromCompetition, getWaitlistPositions } from "$lib/da
 import { getCompetitionAccess } from "$lib/services/competition-access";
 import { getPendingFollowedCategoryIds } from "$lib/services/category-follows";
 import { isRegistrationScheduleAvailable } from "$lib/services/registration-open-scheduler";
+import { getCompetitionLeagues } from "$lib/services/league-inclusion";
 
 
 export const load: PageServerLoad = async ( event ) => {
@@ -22,6 +23,10 @@ export const load: PageServerLoad = async ( event ) => {
         return getWaitlistPositions(competitionId, waitlistedIds);
     });
 
+    const accessPromise = user
+        ? getCompetitionAccess(competitionId, user.id)
+        : Promise.resolve({ isCreator: false, isAdmin: false, isCoorganizer: false, isJudge: false, judgedCategoryIds: [], canManageCompetition: false });
+
     // Return all data as unwrapped promises for streaming — server responds instantly
     return {
         props:
@@ -35,9 +40,12 @@ export const load: PageServerLoad = async ( event ) => {
                 ? getPendingFollowedCategoryIds(competitionId, user.id)
                 : Promise.resolve([] as number[]),
             followAvailable: isRegistrationScheduleAvailable(),
-            access: user
-                ? getCompetitionAccess(competitionId, user.id)
-                : Promise.resolve({ isCreator: false, isAdmin: false, isCoorganizer: false, isJudge: false, judgedCategoryIds: [], canManageCompetition: false }),
+            // Official territorial leagues the competition is linked to ("Counts in" chips). Opt-outs
+            // and exclusions are only sent to people who manage the competition.
+            leagues: accessPromise.then((access) =>
+                getCompetitionLeagues(competitionId, { includedOnly: !access.canManageCompetition })
+            ),
+            access: accessPromise,
         }
     }
 }

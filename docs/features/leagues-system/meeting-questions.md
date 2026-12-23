@@ -6,7 +6,10 @@ created: 2026-10-08
 updated: 2026-10-08
 related:
   - docs/features/leagues-system/requirements_from_first_organizer.md
+  - docs/features/leagues-system/territorial-leagues-policy.md
   - docs/explorations/needs-refinement/001-Leagues.md
+  - docs/features/leagues-system/03-design.md
+  - docs/features/leagues-system/04-plan.md
 ---
 
 # Leagues — meeting questions (organizers meeting, 2026-10-08)

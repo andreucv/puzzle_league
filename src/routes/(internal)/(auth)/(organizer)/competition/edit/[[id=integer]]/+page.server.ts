@@ -26,6 +26,7 @@ import {
     autoComputeDateBounds,
 } from '../services/competition-form';
 import { resolveImageUpload } from '../services/image-upload.server';
+import { getCompetitionLeagues, syncCompetitionLeagues } from '$lib/services/league-inclusion';
 
 // Vercel serverless function config — allow enough time for image uploads
 export const config = {
@@ -57,9 +58,14 @@ export const load: PageServerLoad = async (event) => {
             if (competition.status !== CompetitionStatus.NOT_STARTED) {
                 const categoryTypes = Object.values(CategoryType);
                 const form = await superValidate(null, zod4(CompetitionEditSchema));
+                // Organizers can still opt out of official leagues after the competition is locked for
+                // edits (the league notification links here), so load the card for them only.
+                const lockedAccess = await getCompetitionAccess(competitionId, user.id);
+                const officialLeagues = lockedAccess.canManageCompetition ? await getCompetitionLeagues(competitionId) : [];
                 return {
                     form,
                     props: { categoryTypes },
+                    officialLeagues,
                     notEditable: {
                         competitionId,
                         competitionName: competition.name,
@@ -102,6 +108,7 @@ export const load: PageServerLoad = async (event) => {
         return {
             form,
             unitRate: UNIT_RATE_EUR,
+            officialLeagues: competitionId ? await getCompetitionLeagues(competitionId) : [],
             props: {
                 categoryTypes,
                 participantTags: PARTICIPANT_TAG_TYPES
@@ -171,6 +178,17 @@ const create_update_competition: Action = async ({ locals, request, params }) =>
         const previous = previousStartTimes.get(where.id);
         if (previous !== undefined && new Date(data.startTime).getTime() !== previous) {
             await scheduleTableReminder(where.id, { db: prisma as any });
+        }
+    }
+
+    // Official territorial leagues follow country / postal code / start date (idempotent; a
+    // failure here must not undo the saved competition).
+    const savedCompetitionId = result.data?.competition.id;
+    if (savedCompetitionId) {
+        try {
+            await syncCompetitionLeagues(savedCompetitionId);
+        } catch (err) {
+            console.error('competition/edit/+page.server.ts: league sync failed', err);
         }
     }
 

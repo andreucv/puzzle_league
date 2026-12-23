@@ -1,5 +1,6 @@
 import type { PageServerLoad, Actions } from './$types';
 import { getUserAccountProvider, updateUserLocation, updateUserName, updateUserVisibility, updateUserLocale } from '$lib/database/db_user';
+import { getLeague, getUserLeagues, setLeagueOptOut } from '$lib/database/db_league';
 import { error, fail } from '@sveltejs/kit';
 import { savePhoneForUser, deletePhoneForUser } from '$lib/utils/phone_utils';
 import { validatePhone, validatePostalCode } from '$lib/utils/contact_validation';
@@ -27,8 +28,8 @@ export const load: PageServerLoad = async ({ parent }) => {
 	const { user } = await parent();
 
     try {
-        const account = await getUserAccountProvider(user.id);
-        return { account };
+        const [account, leagues] = await Promise.all([getUserAccountProvider(user.id), getUserLeagues(user.id)]);
+        return { account, leagues };
     } catch (err) {
         console.error('Error loading profile:', err);
         throw error(500, { message: 'Unable to load your profile. Please try again later.', code: 'DB_ERROR' });
@@ -36,6 +37,28 @@ export const load: PageServerLoad = async ({ parent }) => {
 };
 
 export const actions: Actions = {
+    toggleLeagueVisibility: async ({ request, locals }) => {
+        const user = locals.user;
+        if (!user) {
+            return fail(401, { message: 'Unauthorized' });
+        }
+
+        const formData = await request.formData();
+        const leagueId = formData.get('leagueId')?.toString() ?? '';
+
+        try {
+            if (!(await getLeague(leagueId))) {
+                return fail(404, { message: 'League not found' });
+            }
+            await setLeagueOptOut(leagueId, user.id, formData.get('hidden')?.toString() === 'true');
+
+            return { success: true };
+        } catch (err) {
+            console.error('Error updating league visibility:', err);
+            return fail(500, { message: 'Unable to update league visibility. Please try again.' });
+        }
+    },
+
     updateName: async ({ request, locals }) => {
         const user = locals.user;
         if (!user) {

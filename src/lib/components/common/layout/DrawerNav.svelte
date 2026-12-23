@@ -9,6 +9,7 @@
     import PuzzleOutlineIcon from '@iconify-svelte/mdi/puzzle-outline';
     import ShieldCheckOutlineIcon from '@iconify-svelte/mdi/shield-check-outline';
     import CalendarRemoveOutlineIcon from '@iconify-svelte/mdi/calendar-remove-outline';
+    import MedalOutlineIcon from '@iconify-svelte/mdi/medal-outline';
 
     import { drawerState } from '$lib/stores/drawer.svelte';
     import { notificationState } from '$lib/stores/notifications.svelte';
@@ -88,6 +89,12 @@
             <span>{$t('drawer_menu.explore_competitions')}</span>
         </a>
     </li>
+    <li>
+        <a data-testid="nav-drawer-leagues" href="/leagues" onclick={navigate} class="nav-item" class:nav-item-active={isActive('/leagues')}>
+            <MedalOutlineIcon width="1.25rem" height="1.25rem" />
+            <span>{$t('drawer_menu.leagues')}</span>
+        </a>
+    </li>
     {#if user}
     <li>
         <a data-testid="nav-drawer-notifications" href="/notifications" onclick={navigate} class="nav-item" class:nav-item-active={isActive('/notifications')}>
@@ -129,9 +136,15 @@
         <span class="section-label">Admin</span>
     </li>
     <li>
-        <a data-testid="nav-drawer-review-permissions-requests" href="/admin/review_requests" onclick={navigate} class="nav-item" class:nav-item-active={isActive('/admin')}>
+        <a data-testid="nav-drawer-review-permissions-requests" href="/admin/review_requests" onclick={navigate} class="nav-item" class:nav-item-active={isActive('/admin/review_requests')}>
             <ShieldCheckOutlineIcon width="1.25rem" height="1.25rem" />
             <span>{$t('landing_page.review_requests')}</span>
+        </a>
+    </li>
+    <li>
+        <a data-testid="nav-drawer-admin-leagues" href="/admin/leagues" onclick={navigate} class="nav-item" class:nav-item-active={isActive('/admin/leagues')}>
+            <MedalOutlineIcon width="1.25rem" height="1.25rem" />
+            <span>{$t('drawer_menu.admin_leagues')}</span>
         </a>
     </li>
     <li>

@@ -7,6 +7,7 @@ import { notificationsForPaymentReminder } from '$lib/notifications/registration
 import { PAYMENT_REMINDER_COOLDOWN_MS } from '$lib/constants/registration';
 import type { AutoStopScheduler } from './auto-stop-scheduler';
 import { scheduleTableReminder, type TableReminderScheduler } from './table-reminder-scheduler';
+import { recalculateLeaguesForCompetition } from './league-standings';
 
 interface AutoStopOptions {
 	scheduler?: AutoStopScheduler;
@@ -264,6 +265,9 @@ export async function completeCategory(categoryId: number): Promise<CategoryWith
 
 	await publishStatusChanged(updatedCategory.competitionId, updatedCategory.id, updatedCategory.status);
 
+	// Completed results feed the official league standings (never throws).
+	await recalculateLeaguesForCompetition(updatedCategory.competitionId);
+
 	const { totalEntries, finishedEntries } = await getEntryCounts(categoryId);
 	return { ...updatedCategory, totalEntries, finishedEntries };
 }
@@ -351,6 +355,9 @@ export async function restartCategory(categoryId: number, options?: AutoStopOpti
 		realStartTime: updatedCategory.realStartTime?.toISOString() ?? null,
 		realEndTime: null
 	});
+
+	// A restarted category is no longer COMPLETE: drop its points from the league standings.
+	await recalculateLeaguesForCompetition(updatedCategory.competitionId);
 
 	// Cancel old auto-stop, then re-schedule if category has autoStop enabled
 	if (options?.scheduler) {

@@ -14,6 +14,10 @@ vi.mock('$lib/notifications/dispatcher', () => ({
 	dispatchNotifications: (...args: unknown[]) => mockDispatch(...args),
 }));
 
+vi.mock('./league-inclusion', () => ({
+	syncCompetitionLeagues: vi.fn().mockResolvedValue(new Set()),
+}));
+
 import { autoCancelExpiredCompetitions } from './auto-cancel';
 
 // ── Helpers ──

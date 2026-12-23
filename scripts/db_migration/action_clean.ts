@@ -6,7 +6,6 @@ async function main() {
     // Delete in FK-safe order: leaf tables first, then parents
     const deleted = {
         notifications: (await prisma.notification.deleteMany()).count,
-        leaguePoints: (await prisma.leaguePoints.deleteMany()).count,
         entries: (await prisma.entry.deleteMany()).count,
         requests: (await prisma.request.deleteMany()).count,
         roleAssignments: (await prisma.roleAssignment.deleteMany()).count,

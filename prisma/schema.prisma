@@ -34,7 +34,9 @@ model User {
   roleAssignments                    RoleAssignment[]
   coorganizerAssignments             CompetitionCoorganizerRoleAssignment[]
   requests                           Request[]
-  leaguePoints                       LeaguePoints[]
+  leagueStandings                    LeagueStanding[]
+  leagueEntryPoints                  LeagueEntryPoints[]
+  leagueOptOuts                      LeagueParticipantOptOut[]
   competitions                       Competition[]
   notifications                      Notification[]                         @relation("NotificationRecipient")
   createdExternalParticipants        ExternalParticipant[]                  @relation("ExternalParticipantCreator")
@@ -159,6 +161,25 @@ enum NotificationType {
   PAYMENT_REMINDER
   TAG_REJECTED
   GENERAL
+  LEAGUE_COMPETITION_INCLUDED
+  LEAGUE_COMPETITION_EXCLUDED
+}
+
+/// Fixed, platform-provided league scoring algorithms (see `src/lib/leagues/scoring/`).
+enum ScoringMethod {
+  SINGULARMENTS_TIME_GAP
+}
+
+enum LeagueStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+/// Why a competition is (or is not) counted in a league it geographically matches.
+enum LeagueCompetitionStatus {
+  INCLUDED
+  OPTED_OUT // the competition organizer chose not to count in this league
+  EXCLUDED // an admin excluded it, with a reason shown to the organizer
 }
 
 enum EntryTagStatus {
@@ -172,16 +193,123 @@ enum ParticipantTagType {
   JUVENILE
 }
 
+/// An official territorial league: one per territory (`src/lib/leagues/territories.ts`), created
+/// and managed by admins only. Competitions are included automatically by postal code; standings
+/// are rebuilt per calendar-year season from completed category results.
 model League {
-  id           String         @id @default(cuid())
-  name         String
-  description  String?
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
-  competitions Competition[]
-  leaguePoints LeaguePoints[]
+  id                 String                    @id @default(cuid())
+  name               String
+  description        String?
+  image_cld_id       String?
+  territoryCode      String                    @unique
+  scoringMethod      ScoringMethod
+  status             LeagueStatus              @default(ACTIVE)
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+  leagueCompetitions LeagueCompetition[]
+  seasons            LeagueSeason[]
+  standings          LeagueStanding[]
+  entryPoints        LeagueEntryPoints[]
+  participantOptOuts LeagueParticipantOptOut[]
 
   @@map("league")
+}
+
+/// Membership of a competition in a league, derived from the competition's country/postal code and
+/// kept as a row so opt-out / exclusion state has somewhere to live. `season` is the year of the
+/// competition's startDate at the last sync.
+model LeagueCompetition {
+  id            String                  @id @default(cuid())
+  leagueId      String
+  league        League                  @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  competitionId Int
+  competition   Competition             @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  season        Int
+  status        LeagueCompetitionStatus @default(INCLUDED)
+  reason        String? // admin exclusion reason, shown to the competition organizer
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
+
+  @@unique([leagueId, competitionId])
+  @@index([competitionId])
+  @@index([leagueId, season, status])
+  @@map("league_competition")
+}
+
+/// One row per (league, calendar year), created lazily on the first recalculation. Records the
+/// scoring method the season was last calculated with so locked seasons stay explainable.
+model LeagueSeason {
+  id            String        @id @default(cuid())
+  leagueId      String
+  league        League        @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  year          Int
+  scoringMethod ScoringMethod
+  calculatedAt  DateTime      @default(now())
+
+  @@unique([leagueId, year])
+  @@map("league_season")
+}
+
+/// Points breakdown: one row per (entry, participant). Participant is exactly one of `userId`
+/// (platform user, including claimed external participants) or `externalParticipantId` (unclaimed).
+/// Fully rebuilt on every recalculation of the season.
+model LeagueEntryPoints {
+  id                    String               @id @default(cuid())
+  leagueId              String
+  league                League               @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  season                Int
+  entryId               String
+  entry                 Entry                @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  userId                String?
+  user                  User?                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  externalParticipantId String?
+  externalParticipant   ExternalParticipant? @relation(fields: [externalParticipantId], references: [id], onDelete: Cascade)
+  attendancePoints      Int                  @default(0)
+  timePoints            Int                  @default(0)
+  counted               Boolean              @default(true) // false = dropped by the method's best-N rule
+
+  @@unique([leagueId, entryId, userId])
+  @@unique([leagueId, entryId, externalParticipantId])
+  @@index([leagueId, season, userId])
+  @@index([leagueId, season, externalParticipantId])
+  @@map("league_entry_points")
+}
+
+/// Aggregated season standings, one row per participant with points. Fully rebuilt on every
+/// recalculation of the season; positions are shared on ties (next position skipped).
+model LeagueStanding {
+  id                    String               @id @default(cuid())
+  leagueId              String
+  league                League               @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  season                Int
+  userId                String?
+  user                  User?                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  externalParticipantId String?
+  externalParticipant   ExternalParticipant? @relation(fields: [externalParticipantId], references: [id], onDelete: Cascade)
+  position              Int
+  totalPoints           Int                  @default(0)
+  attendancePoints      Int                  @default(0)
+  timePoints            Int                  @default(0)
+  competitionsCount     Int                  @default(0)
+  wins                  Int                  @default(0)
+
+  @@unique([leagueId, season, userId])
+  @@unique([leagueId, season, externalParticipantId])
+  @@index([leagueId, season, position])
+  @@map("league_standing")
+}
+
+/// A user who asked to be hidden from a league's public standings. Display-only: points are still
+/// computed and positions unaffected.
+model LeagueParticipantOptOut {
+  leagueId  String
+  league    League   @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([leagueId, userId])
+  @@map("league_participant_opt_out")
 }
 
 model Competition {
@@ -197,8 +325,7 @@ model Competition {
   status                 CompetitionStatus                      @default(NOT_STARTED)
   createdAt              DateTime                               @default(now())
   updatedAt              DateTime                               @updatedAt
-  leagueId               String?
-  league                 League?                                @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  leagueCompetitions     LeagueCompetition[]
   categories             Category[]
   coorganizerAssignments CompetitionCoorganizerRoleAssignment[]
   requests               Request[]
@@ -208,7 +335,6 @@ model Competition {
   showPaymentWarning     Boolean                                @default(false)
 
   @@index([status, startDate])
-  @@index([leagueId])
   @@index([creatorId])
   @@map("competition")
 }
@@ -290,6 +416,7 @@ model Entry {
   creatorId            String
   creator              User                  @relation("EntryCreator", fields: [creatorId], references: [id], onDelete: SetDefault)
   entryTag             EntryTag?
+  leagueEntryPoints    LeagueEntryPoints[]
 
   @@index([categoryId])
   @@index([creatorId])
@@ -327,8 +454,10 @@ model ExternalParticipant {
   createdById String
   createdBy   User     @relation("ExternalParticipantCreator", fields: [createdById], references: [id], onDelete: Cascade)
   claimedById String?
-  claimedBy   User?    @relation("ExternalParticipantClaimer", fields: [claimedById], references: [id], onDelete: SetNull)
-  entries     Entry[]  @relation("EntryExternalParticipants")
+  claimedBy         User?               @relation("ExternalParticipantClaimer", fields: [claimedById], references: [id], onDelete: SetNull)
+  entries           Entry[]             @relation("EntryExternalParticipants")
+  leagueStandings   LeagueStanding[]
+  leagueEntryPoints LeagueEntryPoints[]
 
   @@map("external_participant")
 }
@@ -386,18 +515,6 @@ model Request {
   @@index([competitionId])
   @@index([userId])
   @@map("request")
-}
-
-model LeaguePoints {
-  id          String @id @default(cuid())
-  totalPoints Int    @default(0)
-  league      League @relation(fields: [leagueId], references: [id], onDelete: Cascade)
-  leagueId    String
-  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId      String
-
-  @@unique([userId, leagueId])
-  @@map("league_points")
 }
 
 model Notification {

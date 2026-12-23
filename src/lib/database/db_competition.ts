@@ -75,7 +75,6 @@ export async function getCompetitionWithCategoriesAndEntries(competitionId: numb
                         },
                     }
                 },
-                league: true,
                 creator: true
             }
         });
@@ -288,7 +287,6 @@ export async function getAllCompetitions() {
                         }
                     }
                 },
-                league: true,
                 _count: {
                     select: {
                         categories: true
@@ -557,8 +555,7 @@ async function getUserRegisteredCompetitions(userId: string, statusFilter?: Comp
                         select: { entries: { where: { status: { in: [RegistrationStatus.CONFIRMED, RegistrationStatus.PENDING_CONFIRMATION] } } } }
                     }
                 }
-            },
-            league: true
+            }
         },
         orderBy: {
             startDate: 'asc'

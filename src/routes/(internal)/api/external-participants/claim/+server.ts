@@ -5,6 +5,7 @@ import { getAuthUserId } from '$lib/api_utils/api_auth';
 import { dispatchNotifications } from '$lib/notifications/dispatcher';
 import { NotificationType } from '$prisma/enums';
 import { getPostHogClient } from '$lib/server/posthog';
+import { recalculateSeasonsForExternalParticipants } from '$lib/services/league-standings';
 
 export const POST: RequestHandler = async (event) => {
     const userId = getAuthUserId(event);
@@ -64,6 +65,9 @@ export const POST: RequestHandler = async (event) => {
 
             return externalParticipants;
         });
+
+        // League points earned under the external identity now belong to the claiming user (never throws).
+        await recalculateSeasonsForExternalParticipants(result.map((ep) => ep.id));
 
         // Send notifications to the users who created the external participants
         await dispatchNotifications(

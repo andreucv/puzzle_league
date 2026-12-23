@@ -130,7 +130,9 @@
     "explore_competitions": "Competicions",
     "home": "Inici",
     "puzzles": "Puzzles",
-    "organizer": "Organitzador"
+    "organizer": "Organitzador",
+    "leagues": "Lligues",
+    "admin_leagues": "Lligues"
   },
   "list_competitions": {
     "look_for_competition": "Busca una competició"
@@ -192,12 +194,26 @@
       "to_organizer_text": "Organitzes una competició?",
       "to_organizer_link": "Consulta la guia per a organitzadors",
       "to_participant_text": "Participes com a competidor?",
-      "to_participant_link": "Consulta la guia per a participants"
+      "to_participant_link": "Consulta la guia per a participants",
+      "to_leagues_text": "Vols saber com funcionen les lligues?",
+      "to_leagues_link": "Consulta la guia de les lligues"
     },
     "faq_title": "Preguntes freqüents",
     "end_cta": {
       "participant": "Explora competicions",
-      "organizer": "Sol·licita el rol d'organitzador"
+      "organizer": "Sol·licita el rol d'organitzador",
+      "leagues": "Veure les lligues"
+    },
+    "leagues": {
+      "page_title": "Com funcionen les lligues oficials - PuzzLigas",
+      "title": "Com funcionen les lligues oficials",
+      "subtitle": "Una classificació per territori que suma els teus resultats de tot l'any.",
+      "territorial_title": "Lligues territorials",
+      "territorial_body": "Les lligues que representen un territori (Espanya, una comunitat autònoma o una província) són lligues oficials de PuzzLigas. No tenen organitzador: hi compten automàticament totes les competicions del territori que fan servir la plataforma, i la puntuació segueix un mètode públic, igual per a tothom i visible a la pàgina de cada lliga. La temporada coincideix amb l'any natural. Una mateixa competició pot comptar en diverses lligues alhora, per exemple la de la seva província, la de la seva comunitat i la d'Espanya.",
+      "organizers_title": "Si organitzes competicions",
+      "organizers_body": "La teva competició s'inclou segons el seu codi postal i t'avisem quan passa. Si prefereixes que no compti en una lliga, ho pots desactivar des de la pàgina d'edició de la competició en qualsevol moment de la temporada. Quan s'acaba l'any, la temporada es tanca.",
+      "privacy_title": "El teu nom a la classificació",
+      "privacy_body": "Apareixes en una lliga tan bon punt hi aconsegueixes punts. Si tens desactivada la visibilitat als resultats, els altres et veuen com a 'Participant Anònim'. També pots amagar-te del tot d'una lliga des del teu perfil. Les persones sense compte apareixen com a 'Participant extern' fins que reclamen els seus resultats."
     },
     "participant": {
       "page_title": "Com funciona per a participants - PuzzLigas",
@@ -326,6 +342,175 @@
       "additional_info_label": "Informació addicional:",
       "accept": "Acceptar",
       "reject": "Rebutjar"
+    },
+    "leagues": {
+      "title": "Lligues oficials",
+      "new_league": "Nova lliga",
+      "leagues_count": "{{count}} lligues",
+      "empty": "Encara no hi ha lligues. Crea la primera lliga territorial oficial.",
+      "col_name": "Nom",
+      "col_territory": "Territori",
+      "col_status": "Estat",
+      "col_competitions": "Competicions {{year}}",
+      "col_calculated": "Últim càlcul",
+      "col_competition": "Competició",
+      "col_date": "Data",
+      "never_calculated": "Mai",
+      "create_title": "Nova lliga oficial",
+      "territory": "Territori",
+      "territory_placeholder": "Selecciona un territori",
+      "territory_hint": "Els territoris que ja tenen lliga no apareixen a la llista.",
+      "territory_preview": "S'inclourien {{count}} competicions de {{year}}.",
+      "name": "Nom",
+      "description": "Descripció",
+      "image": "Imatge",
+      "choose_image": "Tria una imatge",
+      "remove_image": "Treu la imatge",
+      "scoring_method": "Mètode de puntuació",
+      "scoring_method_hint": "Canviar-lo recalcula la temporada actual.",
+      "save": "Desa",
+      "create": "Crea la lliga",
+      "archive": "Arxiva",
+      "reactivate": "Reactiva",
+      "recalculate": "Recalcula la temporada",
+      "season": "Temporada",
+      "season_locked_notice": "Aquesta temporada està tancada i ja no s'actualitza sola.",
+      "backfill": "Calcula la temporada {{year}}",
+      "backfill_confirm": "S'inclouran les competicions de {{year}} del territori i se substituirà la classificació publicada d'aquella temporada. Vols continuar?",
+      "backfilled": "Temporada passada calculada",
+      "competitions_title": "Competicions de {{year}}",
+      "participants_count": "{{count}} participants a la classificació",
+      "no_competitions": "Cap competició coincideix amb aquest territori el {{year}}.",
+      "exclude": "Exclou",
+      "exclude_reason": "Motiu (visible per als organitzadors)",
+      "reinclude": "Torna a incloure",
+      "cancel": "Cancel·la",
+      "saved": "Lliga desada",
+      "created": "Lliga creada i competicions sincronitzades",
+      "archived": "Lliga arxivada",
+      "reactivated": "Lliga reactivada",
+      "recalculated": "Temporada recalculada",
+      "excluded": "Competició exclosa",
+      "reincluded": "Competició inclosa de nou",
+      "errors": {
+        "unauthorized": "Has d'iniciar sessió",
+        "forbidden": "Cal accés d'administrador",
+        "name_required": "El nom és obligatori",
+        "territory_invalid": "Selecciona un territori vàlid",
+        "territory_taken": "Aquest territori ja té una lliga",
+        "scoring_method_invalid": "Selecciona un mètode de puntuació vàlid",
+        "image": "No s'ha pogut pujar la imatge",
+        "reason_required": "Cal un motiu per excloure una competició",
+        "season_locked": "Aquesta temporada està tancada; res no hi pot canviar",
+        "season_not_past": "Només es pot calcular així una temporada passada",
+        "archived": "La lliga està arxivada; reactiva-la primer",
+        "not_found": "Competició no trobada en aquesta lliga",
+        "league_not_found": "Lliga no trobada",
+        "generic": "Alguna cosa ha fallat. Torna-ho a provar."
+      }
+    }
+  },
+  "leagues": {
+    "status": {
+      "ACTIVE": "Activa",
+      "ARCHIVED": "Arxivada"
+    },
+    "competition_status": {
+      "INCLUDED": "Puntua",
+      "OPTED_OUT": "No participa",
+      "EXCLUDED": "Exclosa"
+    },
+    "scoring_methods": {
+      "SINGULARMENTS_TIME_GAP": "Diferència de temps SingularMents"
+    },
+    "territory_levels": {
+      "state": "Estat",
+      "community": "Comunitat autònoma",
+      "province": "Província"
+    },
+    "scoring_rules": {
+      "SINGULARMENTS_TIME_GAP": {
+        "attendance": "{{attendance}} punts per cada categoria en què participes.",
+        "winner": "Qui guanya cada categoria rep {{winner}} punts de temps.",
+        "gap": "La resta de qui acaba rep {{winner}} menys els minuts (arrodonits cap amunt) que ha trigat de més respecte al guanyador, amb un mínim de {{min}}.",
+        "unfinished": "Si no acabes el puzle, només reps els punts d'assistència.",
+        "best_n": "Només compten els teus {{best}} millors resultats de temps de la temporada. Els punts d'assistència compten sempre.",
+        "teams": "En parelles i equips, cada membre rep tots els punts.",
+        "tiebreak": "Els empats es decideixen per punts de temps, després per categories guanyades i després per assistències. Si l'empat continua, es comparteix la posició."
+      }
+    },
+    "official": "Oficial",
+    "you": "Tu",
+    "hidden": "Amagat per als altres",
+    "external_participant": "Participant extern",
+    "list": {
+      "title": "Lligues",
+      "intro": "Classificacions oficials per territori. Cada competició del territori suma punts durant l'any.",
+      "empty": "Encara no hi ha lligues.",
+      "competitions_count": "Competicions el {{season}}: {{count}}",
+      "leader": "Líder",
+      "no_leader": "Encara sense resultats",
+      "archived": "Lligues arxivades ({{count}})"
+    },
+    "page": {
+      "archived_notice": "Aquesta lliga està arxivada: la classificació ja no canvia.",
+      "part_of": "Forma part de",
+      "contains": "Lligues dins d'aquest territori",
+      "season": "Temporada",
+      "final": "Final",
+      "standings": "Classificació",
+      "go_to_my_position": "Ves a la meva posició",
+      "no_competitions": "Encara no hi ha competicions el {{year}}",
+      "no_standings": "La classificació apareixerà amb els primers resultats",
+      "col_participant": "Participant",
+      "col_points": "Punts",
+      "col_time": "Temps",
+      "col_attendance": "Assistència",
+      "col_competitions": "Competicions",
+      "col_wins": "Victòries",
+      "competitions": "Competicions de {{year}}",
+      "upcoming": "Properes",
+      "past": "Passades",
+      "categories_count": "Categories: {{count}}",
+      "how_points_work": "Com funcionen els punts",
+      "past_seasons": "Temporades passades",
+      "champion": "Guanyador"
+    },
+    "breakdown": {
+      "title": "Desglossament de punts",
+      "position": "Posició {{position}}",
+      "col_competition": "Competició",
+      "col_result": "Resultat",
+      "pieces": "Peces: {{count}}",
+      "dropped": "no compta",
+      "dropped_hint": "Els punts de temps ratllats queden fora dels millors resultats que compten aquesta temporada. Els punts d'assistència compten sempre.",
+      "total": "Total: {{total}} punts"
+    },
+    "profile": {
+      "title": "Les meves lligues",
+      "description": "Lligues en què tens punts. Si t'amagues d'una, només tu i els administradors veieu la teva fila.",
+      "season_summary": "{{season}}: posició {{position}}, {{points}} punts",
+      "hide": "Amaga'm d'aquesta lliga",
+      "show": "Torna'm a mostrar",
+      "update_failed": "No s'ha pogut actualitzar la teva visibilitat a la lliga"
+    },
+    "counts_in": "Puntua a",
+    "postal_code_notice": "Afegeix un codi postal espanyol vàlid de 5 dígits perquè la competició pugui puntuar a les lligues territorials oficials.",
+    "official_card": {
+      "title": "Lligues oficials",
+      "intro": "Les lligues territorials oficials inclouen les competicions automàticament per codi postal. Els resultats de les categories completades puntuen a la classificació de la lliga.",
+      "new_competition_hint": "Quan publiquis la competició, aquí apareixeran les lligues oficials del seu territori.",
+      "none": "Cap lliga oficial cobreix aquesta competició.",
+      "counting": "Puntua en aquesta lliga",
+      "opted_out": "No puntua (desactivat)",
+      "excluded": "Exclosa per PuzzLigas",
+      "excluded_reason": "Motiu: {{reason}}",
+      "locked": "La temporada {{season}} està tancada",
+      "toggle_label": "Puntuar",
+      "learn_more": "Com funcionen les lligues oficials",
+      "update_failed": "No s'ha pogut actualitzar la configuració de la lliga",
+      "updated_in": "La competició ara puntua a {{leagueName}}",
+      "updated_out": "La competició ja no puntua a {{leagueName}}"
     }
   },
   "edit_competition": {
@@ -1025,6 +1210,8 @@
       "role_request_rejected": "Sol·licitud de rol rebutjada",
       "table_assigned": "Taula assignada",
       "tag_rejected": "Etiqueta rebutjada",
+      "league_competition_included": "El teu concurs compta a {{leagueName}}",
+      "league_competition_excluded": "El teu concurs ha estat exclòs de {{leagueName}}",
       "organizer_announcement": "Avís: {{competitionName}}",
       "organizer_announcement_category": "Avís: {{competitionName}} ({{categoryName}})",
       "general": "Notificació",
@@ -1060,6 +1247,8 @@
       "table_assigned_creator": "A {{participantNames}} se'ls ha assignat la Taula {{tableNumber}} per a la categoria {{categoryName}} a la competició {{competitionName}}.",
       "tag_rejected": "La teva sol·licitud d'etiqueta per a la categoria {{categoryName}} a la competició {{competitionName}} ha estat rebutjada. Qualsevol diferència de preu es resoldrà fora de la plataforma.",
       "general": "Tens una nova notificació.",
+      "league_competition_included": "{{competitionName}} és al territori de la lliga oficial {{leagueName}}, així que els seus resultats compten automàticament a la classificació de la lliga. Si prefereixes que no hi compti, pots excloure'l des de la pàgina d'edició del concurs en qualsevol moment de la temporada.",
+      "league_competition_excluded": "PuzzLigas ha exclòs {{competitionName}} de la lliga oficial {{leagueName}}. Motiu: {{reason}}",
       "organizer_announcement": "{{message}}",
       "organizer_announcement_category": "{{message}}",
       "payment_reminder": "La teva inscripció per a la categoria {{categoryName}} a la competició {{competitionName}} està pendent de pagament. Si us plau, completa el pagament per assegurar la teva plaça.",

@@ -113,7 +113,9 @@
     "create_competition": "Create Competition",
     "home": "Home",
     "puzzles": "Puzzles",
-    "organizer": "Organizer"
+    "organizer": "Organizer",
+    "leagues": "Leagues",
+    "admin_leagues": "Leagues"
   },
   "competitions": {
     "explore_competitions": "Explore Competitions",
@@ -192,12 +194,26 @@
       "to_organizer_text": "Organizing a competition?",
       "to_organizer_link": "See the organizer guide",
       "to_participant_text": "Taking part as a competitor?",
-      "to_participant_link": "See the participant guide"
+      "to_participant_link": "See the participant guide",
+      "to_leagues_text": "Want to know how leagues work?",
+      "to_leagues_link": "See the leagues guide"
     },
     "faq_title": "FAQ",
     "end_cta": {
       "participant": "Browse competitions",
-      "organizer": "Request the organizer role"
+      "organizer": "Request the organizer role",
+      "leagues": "See the leagues"
+    },
+    "leagues": {
+      "page_title": "How official leagues work - PuzzLigas",
+      "title": "How official leagues work",
+      "subtitle": "One ranking per territory, adding up your results over the whole year.",
+      "territorial_title": "Territorial leagues",
+      "territorial_body": "Leagues that represent a territory (Spain, an autonomous community or a province) are official PuzzLigas leagues. They have no organizer: every competition in the territory that uses the platform counts automatically, and points follow a public scoring method, the same for everyone and shown on each league's page. The season is the calendar year. A competition can count in several leagues at once, for example its province, its community and Spain.",
+      "organizers_title": "If you organize competitions",
+      "organizers_body": "Your competition is included through its postal code, and we notify you when that happens. If you prefer that it does not count in a league, you can turn it off from the competition edit page at any time during the season. When the year ends the season is closed.",
+      "privacy_title": "Your name in the standings",
+      "privacy_body": "You appear in a league as soon as you earn points in it. If your results visibility is off, other people see you as 'Anonymous Participant'. You can also hide yourself completely from a league in your profile. People without an account appear as 'External participant' until they claim their results."
     },
     "participant": {
       "page_title": "How it works for participants - PuzzLigas",
@@ -326,6 +342,175 @@
       "additional_info_label": "Additional Information:",
       "accept": "Accept",
       "reject": "Reject"
+    },
+    "leagues": {
+      "title": "Official leagues",
+      "new_league": "New league",
+      "leagues_count": "{{count}} leagues",
+      "empty": "No leagues yet. Create the first official territorial league.",
+      "col_name": "Name",
+      "col_territory": "Territory",
+      "col_status": "Status",
+      "col_competitions": "Competitions {{year}}",
+      "col_calculated": "Last calculated",
+      "col_competition": "Competition",
+      "col_date": "Date",
+      "never_calculated": "Never",
+      "create_title": "New official league",
+      "territory": "Territory",
+      "territory_placeholder": "Select a territory",
+      "territory_hint": "Territories that already have a league are not listed.",
+      "territory_preview": "{{count}} competitions in {{year}} would be included.",
+      "name": "Name",
+      "description": "Description",
+      "image": "Image",
+      "choose_image": "Choose image",
+      "remove_image": "Remove image",
+      "scoring_method": "Scoring method",
+      "scoring_method_hint": "Changing it recalculates the current season.",
+      "save": "Save",
+      "create": "Create league",
+      "archive": "Archive",
+      "reactivate": "Reactivate",
+      "recalculate": "Recalculate season",
+      "season": "Season",
+      "season_locked_notice": "This season is closed and no longer updates on its own.",
+      "backfill": "Calculate {{year}} season",
+      "backfill_confirm": "This includes the territory's {{year}} competitions and replaces that season's published standings. Continue?",
+      "backfilled": "Past season calculated",
+      "competitions_title": "Competitions in {{year}}",
+      "participants_count": "{{count}} participants in the standings",
+      "no_competitions": "No competitions match this territory in {{year}}.",
+      "exclude": "Exclude",
+      "exclude_reason": "Reason (shown to the organizers)",
+      "reinclude": "Include again",
+      "cancel": "Cancel",
+      "saved": "League saved",
+      "created": "League created and competitions synced",
+      "archived": "League archived",
+      "reactivated": "League reactivated",
+      "recalculated": "Season recalculated",
+      "excluded": "Competition excluded",
+      "reincluded": "Competition included again",
+      "errors": {
+        "unauthorized": "You must be signed in",
+        "forbidden": "Admin access required",
+        "name_required": "Name is required",
+        "territory_invalid": "Select a valid territory",
+        "territory_taken": "That territory already has a league",
+        "scoring_method_invalid": "Select a valid scoring method",
+        "image": "Image upload failed",
+        "reason_required": "A reason is required to exclude a competition",
+        "season_locked": "That season is closed; nothing can change in it",
+        "season_not_past": "Only a past season can be calculated this way",
+        "archived": "The league is archived; reactivate it first",
+        "not_found": "Competition not found in this league",
+        "league_not_found": "League not found",
+        "generic": "Something went wrong. Please try again."
+      }
+    }
+  },
+  "leagues": {
+    "status": {
+      "ACTIVE": "Active",
+      "ARCHIVED": "Archived"
+    },
+    "competition_status": {
+      "INCLUDED": "Counts",
+      "OPTED_OUT": "Opted out",
+      "EXCLUDED": "Excluded"
+    },
+    "scoring_methods": {
+      "SINGULARMENTS_TIME_GAP": "SingularMents time gap"
+    },
+    "territory_levels": {
+      "state": "State",
+      "community": "Autonomous community",
+      "province": "Province"
+    },
+    "scoring_rules": {
+      "SINGULARMENTS_TIME_GAP": {
+        "attendance": "{{attendance}} points for every category you take part in.",
+        "winner": "The winner of each category gets {{winner}} time points.",
+        "gap": "Everyone else who finishes gets {{winner}} minus the minutes (rounded up) they finished after the winner, with a minimum of {{min}}.",
+        "unfinished": "If you do not finish the puzzle, you only get the attendance points.",
+        "best_n": "Only your {{best}} best time results of the season count. Attendance points always count.",
+        "teams": "In pairs and teams, every member gets all the points.",
+        "tiebreak": "Ties are broken by time points, then category wins, then attendances. If the tie remains, the position is shared."
+      }
+    },
+    "official": "Official",
+    "you": "You",
+    "hidden": "Hidden from others",
+    "external_participant": "External participant",
+    "list": {
+      "title": "Leagues",
+      "intro": "Official rankings by territory. Every competition in the territory adds points during the year.",
+      "empty": "There are no leagues yet.",
+      "competitions_count": "Competitions in {{season}}: {{count}}",
+      "leader": "Leader",
+      "no_leader": "No results yet",
+      "archived": "Archived leagues ({{count}})"
+    },
+    "page": {
+      "archived_notice": "This league is archived: its standings no longer change.",
+      "part_of": "Part of",
+      "contains": "Leagues inside this territory",
+      "season": "Season",
+      "final": "Final",
+      "standings": "Standings",
+      "go_to_my_position": "Go to my position",
+      "no_competitions": "No competitions in {{year}} yet",
+      "no_standings": "Standings appear after the first results",
+      "col_participant": "Participant",
+      "col_points": "Points",
+      "col_time": "Time",
+      "col_attendance": "Attendance",
+      "col_competitions": "Competitions",
+      "col_wins": "Wins",
+      "competitions": "Competitions in {{year}}",
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "categories_count": "Categories: {{count}}",
+      "how_points_work": "How points work",
+      "past_seasons": "Past seasons",
+      "champion": "Champion"
+    },
+    "breakdown": {
+      "title": "Points breakdown",
+      "position": "Position {{position}}",
+      "col_competition": "Competition",
+      "col_result": "Result",
+      "pieces": "Pieces: {{count}}",
+      "dropped": "not counted",
+      "dropped_hint": "Crossed-out time points are outside the best results that count this season. Attendance points always count.",
+      "total": "Total: {{total}} points"
+    },
+    "profile": {
+      "title": "My leagues",
+      "description": "Leagues where you have points. If you hide yourself from one, only you and the administrators see your row.",
+      "season_summary": "{{season}}: position {{position}}, {{points}} points",
+      "hide": "Hide me from this league",
+      "show": "Show me again",
+      "update_failed": "Could not update your visibility in the league"
+    },
+    "counts_in": "Counts in",
+    "postal_code_notice": "Add a valid 5-digit Spanish postal code so the competition can count in the official territorial leagues.",
+    "official_card": {
+      "title": "Official leagues",
+      "intro": "Official territorial leagues include competitions automatically by postal code. Results of completed categories count in the league standings.",
+      "new_competition_hint": "Once the competition is published, the official leagues of its territory will appear here.",
+      "none": "No official league covers this competition.",
+      "counting": "Counting in this league",
+      "opted_out": "Not counting (opted out)",
+      "excluded": "Excluded by PuzzLigas",
+      "excluded_reason": "Reason: {{reason}}",
+      "locked": "Season {{season}} is closed",
+      "toggle_label": "Count",
+      "learn_more": "How official leagues work",
+      "update_failed": "Could not update the league setting",
+      "updated_in": "The competition now counts in {{leagueName}}",
+      "updated_out": "The competition no longer counts in {{leagueName}}"
     }
   },
   "competition": {
@@ -1023,6 +1208,8 @@
       "role_request_rejected": "Role request rejected",
       "table_assigned": "Table assigned",
       "tag_rejected": "Tag claim rejected",
+      "league_competition_included": "Your competition counts in {{leagueName}}",
+      "league_competition_excluded": "Your competition was excluded from {{leagueName}}",
       "organizer_announcement": "Announcement: {{competitionName}}",
       "organizer_announcement_category": "Announcement: {{competitionName}} ({{categoryName}})",
       "general": "Notification",
@@ -1060,6 +1247,8 @@
       "table_assigned_creator": "{{participantNames}} have been assigned Table {{tableNumber}} for the {{categoryName}} category in the {{competitionName}} competition.",
       "tag_rejected": "Your tag claim for the {{categoryName}} category in the {{competitionName}} competition has been rejected. Any price difference will be reconciled off-platform.",
       "general": "You have a new notification.",
+      "league_competition_included": "{{competitionName}} is in the territory of the official league {{leagueName}}, so its results count automatically in the league standings. If you prefer that it does not count, you can opt out from the competition edit page at any time during the season.",
+      "league_competition_excluded": "PuzzLigas has excluded {{competitionName}} from the official league {{leagueName}}. Reason: {{reason}}",
       "organizer_announcement": "{{message}}",
       "organizer_announcement_category": "{{message}}",
       "payment_reminder": "Your registration for the {{categoryName}} category in the {{competitionName}} competition is pending payment. Please complete the payment to secure your spot.",

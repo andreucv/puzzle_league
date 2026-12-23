@@ -19,6 +19,8 @@ const NOTIFICATION_TYPE_KEY: Record<string, string> = {
 	TABLE_ASSIGNED: 'table_assigned',
 	PAYMENT_REMINDER: 'payment_reminder',
 	CATEGORY_REGISTRATION_OPENED: 'category_registration_opened',
+	LEAGUE_COMPETITION_INCLUDED: 'league_competition_included',
+	LEAGUE_COMPETITION_EXCLUDED: 'league_competition_excluded',
 	GENERAL: 'general',
 };
 

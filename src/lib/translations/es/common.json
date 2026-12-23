@@ -130,7 +130,9 @@
     "explore_competitions": "Competiciones",
     "home": "Inicio",
     "puzzles": "Puzzles",
-    "organizer": "Organizador"
+    "organizer": "Organizador",
+    "leagues": "Ligas",
+    "admin_leagues": "Ligas"
   },
   "list_competitions": {
     "look_for_competition": "Busca una competición"
@@ -192,12 +194,26 @@
       "to_organizer_text": "¿Organizas una competición?",
       "to_organizer_link": "Consulta la guía para organizadores",
       "to_participant_text": "¿Participas como competidor?",
-      "to_participant_link": "Consulta la guía para participantes"
+      "to_participant_link": "Consulta la guía para participantes",
+      "to_leagues_text": "¿Quieres saber cómo funcionan las ligas?",
+      "to_leagues_link": "Consulta la guía de las ligas"
     },
     "faq_title": "Preguntas frecuentes",
     "end_cta": {
       "participant": "Explora competiciones",
-      "organizer": "Solicita el rol de organizador"
+      "organizer": "Solicita el rol de organizador",
+      "leagues": "Ver las ligas"
+    },
+    "leagues": {
+      "page_title": "Cómo funcionan las ligas oficiales - PuzzLigas",
+      "title": "Cómo funcionan las ligas oficiales",
+      "subtitle": "Una clasificación por territorio que suma tus resultados de todo el año.",
+      "territorial_title": "Ligas territoriales",
+      "territorial_body": "Las ligas que representan un territorio (España, una comunidad autónoma o una provincia) son ligas oficiales de PuzzLigas. No tienen organizador: cuentan automáticamente todas las competiciones del territorio que usan la plataforma, y la puntuación sigue un método público, igual para todos y visible en la página de cada liga. La temporada coincide con el año natural. Una misma competición puede contar en varias ligas a la vez, por ejemplo la de su provincia, la de su comunidad y la de España.",
+      "organizers_title": "Si organizas competiciones",
+      "organizers_body": "Tu competición se incluye según su código postal y te avisamos cuando ocurre. Si prefieres que no cuente en una liga, puedes desactivarlo desde la página de edición de la competición en cualquier momento de la temporada. Cuando acaba el año, la temporada se cierra.",
+      "privacy_title": "Tu nombre en la clasificación",
+      "privacy_body": "Apareces en una liga en cuanto consigues puntos en ella. Si tienes desactivada la visibilidad en resultados, los demás te ven como 'Participante Anónimo'. También puedes ocultarte por completo de una liga desde tu perfil. Las personas sin cuenta aparecen como 'Participante externo' hasta que reclaman sus resultados."
     },
     "participant": {
       "page_title": "Cómo funciona para participantes - PuzzLigas",
@@ -326,6 +342,175 @@
       "additional_info_label": "Información adicional:",
       "accept": "Aceptar",
       "reject": "Rechazar"
+    },
+    "leagues": {
+      "title": "Ligas oficiales",
+      "new_league": "Nueva liga",
+      "leagues_count": "{{count}} ligas",
+      "empty": "Todavía no hay ligas. Crea la primera liga territorial oficial.",
+      "col_name": "Nombre",
+      "col_territory": "Territorio",
+      "col_status": "Estado",
+      "col_competitions": "Competiciones {{year}}",
+      "col_calculated": "Último cálculo",
+      "col_competition": "Competición",
+      "col_date": "Fecha",
+      "never_calculated": "Nunca",
+      "create_title": "Nueva liga oficial",
+      "territory": "Territorio",
+      "territory_placeholder": "Selecciona un territorio",
+      "territory_hint": "Los territorios que ya tienen liga no aparecen en la lista.",
+      "territory_preview": "Se incluirían {{count}} competiciones de {{year}}.",
+      "name": "Nombre",
+      "description": "Descripción",
+      "image": "Imagen",
+      "choose_image": "Elegir imagen",
+      "remove_image": "Quitar imagen",
+      "scoring_method": "Método de puntuación",
+      "scoring_method_hint": "Cambiarlo recalcula la temporada actual.",
+      "save": "Guardar",
+      "create": "Crear liga",
+      "archive": "Archivar",
+      "reactivate": "Reactivar",
+      "recalculate": "Recalcular temporada",
+      "season": "Temporada",
+      "season_locked_notice": "Esta temporada está cerrada y ya no se actualiza sola.",
+      "backfill": "Calcular temporada {{year}}",
+      "backfill_confirm": "Se incluirán las competiciones de {{year}} del territorio y se sustituirá la clasificación publicada de esa temporada. ¿Continuar?",
+      "backfilled": "Temporada pasada calculada",
+      "competitions_title": "Competiciones de {{year}}",
+      "participants_count": "{{count}} participantes en la clasificación",
+      "no_competitions": "Ninguna competición coincide con este territorio en {{year}}.",
+      "exclude": "Excluir",
+      "exclude_reason": "Motivo (visible para los organizadores)",
+      "reinclude": "Volver a incluir",
+      "cancel": "Cancelar",
+      "saved": "Liga guardada",
+      "created": "Liga creada y competiciones sincronizadas",
+      "archived": "Liga archivada",
+      "reactivated": "Liga reactivada",
+      "recalculated": "Temporada recalculada",
+      "excluded": "Competición excluida",
+      "reincluded": "Competición incluida de nuevo",
+      "errors": {
+        "unauthorized": "Debes iniciar sesión",
+        "forbidden": "Se requiere acceso de administrador",
+        "name_required": "El nombre es obligatorio",
+        "territory_invalid": "Selecciona un territorio válido",
+        "territory_taken": "Ese territorio ya tiene una liga",
+        "scoring_method_invalid": "Selecciona un método de puntuación válido",
+        "image": "No se pudo subir la imagen",
+        "reason_required": "Hace falta un motivo para excluir una competición",
+        "season_locked": "Esa temporada está cerrada; nada puede cambiar en ella",
+        "season_not_past": "Solo se puede calcular así una temporada pasada",
+        "archived": "La liga está archivada; reactívala primero",
+        "not_found": "Competición no encontrada en esta liga",
+        "league_not_found": "Liga no encontrada",
+        "generic": "Algo ha fallado. Inténtalo de nuevo."
+      }
+    }
+  },
+  "leagues": {
+    "status": {
+      "ACTIVE": "Activa",
+      "ARCHIVED": "Archivada"
+    },
+    "competition_status": {
+      "INCLUDED": "Puntúa",
+      "OPTED_OUT": "No participa",
+      "EXCLUDED": "Excluida"
+    },
+    "scoring_methods": {
+      "SINGULARMENTS_TIME_GAP": "Diferencia de tiempo SingularMents"
+    },
+    "territory_levels": {
+      "state": "Estado",
+      "community": "Comunidad autónoma",
+      "province": "Provincia"
+    },
+    "scoring_rules": {
+      "SINGULARMENTS_TIME_GAP": {
+        "attendance": "{{attendance}} puntos por cada categoría en la que participas.",
+        "winner": "Quien gana cada categoría recibe {{winner}} puntos de tiempo.",
+        "gap": "El resto de quienes terminan recibe {{winner}} menos los minutos (redondeados hacia arriba) que tardaron de más respecto al ganador, con un mínimo de {{min}}.",
+        "unfinished": "Si no terminas el puzzle, solo recibes los puntos de asistencia.",
+        "best_n": "Solo cuentan tus {{best}} mejores resultados de tiempo de la temporada. Los puntos de asistencia cuentan siempre.",
+        "teams": "En parejas y equipos, cada miembro recibe todos los puntos.",
+        "tiebreak": "Los empates se deciden por puntos de tiempo, después por categorías ganadas y después por asistencias. Si el empate continúa, se comparte la posición."
+      }
+    },
+    "official": "Oficial",
+    "you": "Tú",
+    "hidden": "Oculto para los demás",
+    "external_participant": "Participante externo",
+    "list": {
+      "title": "Ligas",
+      "intro": "Clasificaciones oficiales por territorio. Cada competición del territorio suma puntos durante el año.",
+      "empty": "Todavía no hay ligas.",
+      "competitions_count": "Competiciones en {{season}}: {{count}}",
+      "leader": "Líder",
+      "no_leader": "Todavía sin resultados",
+      "archived": "Ligas archivadas ({{count}})"
+    },
+    "page": {
+      "archived_notice": "Esta liga está archivada: su clasificación ya no cambia.",
+      "part_of": "Forma parte de",
+      "contains": "Ligas dentro de este territorio",
+      "season": "Temporada",
+      "final": "Final",
+      "standings": "Clasificación",
+      "go_to_my_position": "Ir a mi posición",
+      "no_competitions": "Todavía no hay competiciones en {{year}}",
+      "no_standings": "La clasificación aparecerá con los primeros resultados",
+      "col_participant": "Participante",
+      "col_points": "Puntos",
+      "col_time": "Tiempo",
+      "col_attendance": "Asistencia",
+      "col_competitions": "Competiciones",
+      "col_wins": "Victorias",
+      "competitions": "Competiciones de {{year}}",
+      "upcoming": "Próximas",
+      "past": "Pasadas",
+      "categories_count": "Categorías: {{count}}",
+      "how_points_work": "Cómo funcionan los puntos",
+      "past_seasons": "Temporadas pasadas",
+      "champion": "Ganador"
+    },
+    "breakdown": {
+      "title": "Desglose de puntos",
+      "position": "Posición {{position}}",
+      "col_competition": "Competición",
+      "col_result": "Resultado",
+      "pieces": "Piezas: {{count}}",
+      "dropped": "no cuenta",
+      "dropped_hint": "Los puntos de tiempo tachados quedan fuera de los mejores resultados que cuentan esta temporada. Los puntos de asistencia cuentan siempre.",
+      "total": "Total: {{total}} puntos"
+    },
+    "profile": {
+      "title": "Mis ligas",
+      "description": "Ligas en las que tienes puntos. Si te ocultas de una, solo tú y los administradores veis tu fila.",
+      "season_summary": "{{season}}: posición {{position}}, {{points}} puntos",
+      "hide": "Ocultarme de esta liga",
+      "show": "Volver a mostrarme",
+      "update_failed": "No se pudo actualizar tu visibilidad en la liga"
+    },
+    "counts_in": "Puntúa en",
+    "postal_code_notice": "Añade un código postal español válido de 5 dígitos para que la competición pueda puntuar en las ligas territoriales oficiales.",
+    "official_card": {
+      "title": "Ligas oficiales",
+      "intro": "Las ligas territoriales oficiales incluyen las competiciones automáticamente por código postal. Los resultados de las categorías completadas puntúan en la clasificación de la liga.",
+      "new_competition_hint": "Cuando publiques la competición, aquí aparecerán las ligas oficiales de su territorio.",
+      "none": "Ninguna liga oficial cubre esta competición.",
+      "counting": "Puntúa en esta liga",
+      "opted_out": "No puntúa (desactivado)",
+      "excluded": "Excluida por PuzzLigas",
+      "excluded_reason": "Motivo: {{reason}}",
+      "locked": "La temporada {{season}} está cerrada",
+      "toggle_label": "Puntuar",
+      "learn_more": "Cómo funcionan las ligas oficiales",
+      "update_failed": "No se pudo actualizar la configuración de la liga",
+      "updated_in": "La competición ahora puntúa en {{leagueName}}",
+      "updated_out": "La competición ya no puntúa en {{leagueName}}"
     }
   },
   "competition": {
@@ -1025,6 +1210,8 @@
       "role_request_rejected": "Solicitud de rol rechazada",
       "table_assigned": "Mesa asignada",
       "tag_rejected": "Etiqueta rechazada",
+      "league_competition_included": "Tu competición cuenta en {{leagueName}}",
+      "league_competition_excluded": "Tu competición ha sido excluida de {{leagueName}}",
       "organizer_announcement": "Aviso: {{competitionName}}",
       "organizer_announcement_category": "Aviso: {{competitionName}} ({{categoryName}})",
       "general": "Notificación",
@@ -1060,6 +1247,8 @@
       "table_assigned_creator": "A {{participantNames}} se les ha asignado la Mesa {{tableNumber}} para la categoría {{categoryName}} en la competición {{competitionName}}.",
       "tag_rejected": "Tu solicitud de etiqueta para la categoría {{categoryName}} en la competición {{competitionName}} ha sido rechazada. Cualquier diferencia de precio se resolverá fuera de la plataforma.",
       "general": "Tienes una nueva notificación.",
+      "league_competition_included": "{{competitionName}} está en el territorio de la liga oficial {{leagueName}}, así que sus resultados cuentan automáticamente en la clasificación de la liga. Si prefieres que no cuente, puedes excluirla desde la página de edición de la competición en cualquier momento de la temporada.",
+      "league_competition_excluded": "PuzzLigas ha excluido {{competitionName}} de la liga oficial {{leagueName}}. Motivo: {{reason}}",
       "organizer_announcement": "{{message}}",
       "organizer_announcement_category": "{{message}}",
       "payment_reminder": "Tu inscripción para la categoría {{categoryName}} en la competición {{competitionName}} está pendiente de pago. Por favor, completa el pago para asegurar tu plaza.",

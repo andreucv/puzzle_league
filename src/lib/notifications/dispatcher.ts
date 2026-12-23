@@ -42,6 +42,8 @@ export const EMAIL_ENABLED_TYPES = new Set<NotificationType>([
     NotificationType.PAYMENT_REMINDER,
     NotificationType.CATEGORY_REGISTRATION_OPENED,
     NotificationType.GENERAL, // organizer announcements (reschedule/cancel notices)
+    NotificationType.LEAGUE_COMPETITION_INCLUDED, // organizer: competition counts in an official league (opt-out link)
+    NotificationType.LEAGUE_COMPETITION_EXCLUDED, // organizer: admin excluded the competition, with reason
 ]);
 
 function shouldEmail(intent: NotificationIntent): boolean {

@@ -1,6 +1,7 @@
 import { prisma } from '$lib/database/create_prisma_client';
 import { CompetitionStatus, CategoryStatus, NotificationType } from '$prisma/enums';
 import { dispatchNotifications } from '$lib/notifications/dispatcher';
+import { syncCompetitionLeagues } from './league-inclusion';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -108,6 +109,13 @@ export async function autoCancelExpiredCompetitions(
 
 			result.cancelled += 1;
 			result.categoriesChanged += categoriesToCancel.length;
+
+			// A cancelled competition counts in no official league.
+			try {
+				await syncCompetitionLeagues(competition.id);
+			} catch (err) {
+				console.error(`auto-cancel: league sync failed for competition ${competition.id}`, err);
+			}
 
 			console.log(
 				`[auto-cancel] Cancelled competition ${competition.id} ("${competition.name}"), ` +

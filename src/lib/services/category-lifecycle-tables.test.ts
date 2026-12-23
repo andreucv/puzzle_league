@@ -10,6 +10,9 @@ vi.mock('$lib/events/server/ably', () => ({
 vi.mock('$lib/notifications/dispatcher', () => ({
 	dispatchNotifications: vi.fn().mockResolvedValue({ persisted: 0, emailed: 0, emailFailures: 0 }),
 }));
+vi.mock('./league-standings', () => ({
+	recalculateLeaguesForCompetition: vi.fn().mockResolvedValue(undefined),
+}));
 
 import { publishTableAssignments, CategoryNotFoundError } from './category-lifecycle';
 import { dispatchNotifications } from '$lib/notifications/dispatcher';

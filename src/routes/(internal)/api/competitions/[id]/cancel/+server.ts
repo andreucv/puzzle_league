@@ -4,6 +4,7 @@ import { CompetitionStatus } from '$prisma/enums';
 import { dispatchNotifications } from '$lib/notifications/dispatcher';
 import { NotificationType } from '$prisma/enums';
 import { getPostHogClient } from '$lib/server/posthog';
+import { syncCompetitionLeagues } from '$lib/services/league-inclusion';
 
 export const POST = async (event: RequestEvent) => {
   try {
@@ -36,6 +37,13 @@ export const POST = async (event: RequestEvent) => {
       where: { id: competitionId },
       data: { status: CompetitionStatus.CANCELLED }
     });
+
+    // A cancelled competition counts in no official league (never undoes the cancellation).
+    try {
+      await syncCompetitionLeagues(competitionId);
+    } catch (err) {
+      console.error('competitions/[id]/cancel: league sync failed', err);
+    }
 
     // Notify all registered participants
     const participantIds = await prisma.entry.findMany({

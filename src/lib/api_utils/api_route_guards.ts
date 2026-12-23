@@ -56,6 +56,7 @@ const ROUTE_GUARDS: [RegExp, RouteGuard][] = [
 
     // ---- Competition-scoped: ORGANIZER ----
     [/^\/api\/competitions\/[^/]+\/cancel$/, { guard: "competitionOrganizer" }],
+    [/^\/api\/competitions\/[^/]+\/leagues\/[^/]+$/, { guard: "competitionOrganizer" }],
     [
         /^\/api\/competitions\/[^/]+\/close_registration$/,
         { guard: "competitionOrganizer" },
